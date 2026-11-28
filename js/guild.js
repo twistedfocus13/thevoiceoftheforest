@@ -1,21 +1,21 @@
 // Between sessions: guild status, mission board, shop & storage, characters, session history.
-import * as store from './store.js?v=6b09d837';
-import * as sheet from './sheetdata.js?v=6b09d837';
-import { $, $$, esc, num, uid, toast, timeAgo } from './util.js?v=6b09d837';
-import { portrait, modal, closeModal, maxHp } from './ui.js?v=6b09d837';
-import { MISSION_GP } from './content.js?v=6b09d837';
-import { ranks } from './rulebook.js?v=6b09d837';
-import { merged, editContent } from './content-store.js?v=6b09d837';
-import { editCharacter, viewCharacter, addItem } from './play.js?v=6b09d837';
-import { myId } from './app.js?v=6b09d837';
-import { lowAlertHTML, donorBoardHTML } from './vault.js?v=6b09d837';
-import { friendZoneSection } from './friendzone.js?v=6b09d837';
-import { ixLink } from './effects.js?v=6b09d837';
-import { burstSet } from './burst.js?v=6b09d837';
-import { chatterHTML, bindChatter, ambientTick, guildSay, gmTodo } from './chatter.js?v=6b09d837';
-import { merchantHTML, bindMerchant } from './merchant.js?v=6b09d837';
-import * as tstock from './treasurestock.js?v=6b09d837';
-import { buyDialog, logSale, pokeBarHTML, shopChatHTML, sellDialog } from './shopkit.js?v=6b09d837';
+import * as store from './store.js?v=6b0adbb8';
+import * as sheet from './sheetdata.js?v=6b0adbb8';
+import { $, $$, esc, num, uid, toast, timeAgo } from './util.js?v=6b0adbb8';
+import { portrait, modal, closeModal, maxHp } from './ui.js?v=6b0adbb8';
+import { MISSION_GP } from './content.js?v=6b0adbb8';
+import { ranks } from './rulebook.js?v=6b0adbb8';
+import { merged, editContent } from './content-store.js?v=6b0adbb8';
+import { editCharacter, viewCharacter, addItem } from './play.js?v=6b0adbb8';
+import { myId } from './app.js?v=6b0adbb8';
+import { lowAlertHTML, donorBoardHTML } from './vault.js?v=6b0adbb8';
+import { friendZoneSection } from './friendzone.js?v=6b0adbb8';
+import { ixLink } from './effects.js?v=6b0adbb8';
+import { burstSet } from './burst.js?v=6b0adbb8';
+import { chatterHTML, bindChatter, ambientTick, guildSay, gmTodo } from './chatter.js?v=6b0adbb8';
+import { merchantHTML, bindMerchant } from './merchant.js?v=6b0adbb8';
+import * as tstock from './treasurestock.js?v=6b0adbb8';
+import { buyDialog, logSale, pokeBarHTML, shopChatHTML, sellDialog } from './shopkit.js?v=6b0adbb8';
 
 export const SHOP_DEFAULTS = [
   ['Apple', 20, 'Food'], ['Big Apple', 50, 'Food'], ['Oran Berry', 50, 'Berry'], ['Pecha Berry', 50, 'Berry'], ['Rawst Berry', 50, 'Berry'], ['Cheri Berry', 50, 'Berry'],

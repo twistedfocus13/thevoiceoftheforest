@@ -1,29 +1,29 @@
 // Gambling games (Lucky Den Gambling Corner and any game the GM adds). Each game is a prize wheel:
 // slices are sized by weight and picked by weight, like the GM's Wheel of Names wheels.
-import { markWinner } from './sparkle.js?v=6b09d837';
-import * as store from './store.js?v=6b09d837';
-import { unlockChar, charOpen, pinOf } from './charlock.js?v=6b09d837';
-import { $, $$, esc, toast, num, uid } from './util.js?v=6b09d837';
-import { modal, portrait } from './ui.js?v=6b09d837';
-import * as sheet from './sheetdata.js?v=6b09d837';
-import { shop } from './guild.js?v=6b09d837';
-import { merged, editContent } from './content-store.js?v=6b09d837';
-import { logRoll, me, addTeamFx } from './play.js?v=6b09d837';
-import { luckyReaction, gmTodo } from './chatter.js?v=6b09d837';
-import { ranks } from './rulebook.js?v=6b09d837';
-import { isFortune, renderFortune, fortuneMini } from './fortune.js?v=6b09d837';
-import { isSentry, renderSentry, sentryMini, sentryDue } from './sentry.js?v=6b09d837';
-import { isDance, renderDance, danceMini, danceDue } from './dance.js?v=6b09d837';
-import { isKitchen, renderKitchen, kitchenMini, kitchenDue } from './kitchen.js?v=6b09d837';
-import { isNursery, renderNursery, nurseryDue } from './nursery.js?v=6b09d837';
-import { isCafe, renderCafe, cafeDue, cafeMini } from './caferush.js?v=6b09d837';
-import { isMailRun, renderMailRun, mailRunMini } from './mailrun.js?v=6b09d837';
-import { isTruck, renderTruck, truckMini } from './truck.js?v=6b09d837';
-import { isCards21, renderCards21, cards21Mini, c21Live } from './cards21.js?v=6b09d837';
-import { isBattle, renderBattle, battleMini } from './battle.js?v=6b09d837';
-import { isBallLab, renderBallLab, ballLabMini } from './balllab.js?v=6b09d837';
-import { isCarnival, renderCarnival, carnivalMini } from './carnival.js?v=6b09d837';
-import { watchGamePage, stopGamePage } from './watch.js?v=6b09d837';
+import { markWinner } from './sparkle.js?v=6b0adbb8';
+import * as store from './store.js?v=6b0adbb8';
+import { unlockChar, charOpen, pinOf } from './charlock.js?v=6b0adbb8';
+import { $, $$, esc, toast, num, uid } from './util.js?v=6b0adbb8';
+import { modal, portrait } from './ui.js?v=6b0adbb8';
+import * as sheet from './sheetdata.js?v=6b0adbb8';
+import { shop } from './guild.js?v=6b0adbb8';
+import { merged, editContent } from './content-store.js?v=6b0adbb8';
+import { logRoll, me, addTeamFx } from './play.js?v=6b0adbb8';
+import { luckyReaction, gmTodo } from './chatter.js?v=6b0adbb8';
+import { ranks } from './rulebook.js?v=6b0adbb8';
+import { isFortune, renderFortune, fortuneMini } from './fortune.js?v=6b0adbb8';
+import { isSentry, renderSentry, sentryMini, sentryDue } from './sentry.js?v=6b0adbb8';
+import { isDance, renderDance, danceMini, danceDue } from './dance.js?v=6b0adbb8';
+import { isKitchen, renderKitchen, kitchenMini, kitchenDue } from './kitchen.js?v=6b0adbb8';
+import { isNursery, renderNursery, nurseryDue } from './nursery.js?v=6b0adbb8';
+import { isCafe, renderCafe, cafeDue, cafeMini } from './caferush.js?v=6b0adbb8';
+import { isMailRun, renderMailRun, mailRunMini } from './mailrun.js?v=6b0adbb8';
+import { isTruck, renderTruck, truckMini } from './truck.js?v=6b0adbb8';
+import { isCards21, renderCards21, cards21Mini, c21Live } from './cards21.js?v=6b0adbb8';
+import { isBattle, renderBattle, battleMini } from './battle.js?v=6b0adbb8';
+import { isBallLab, renderBallLab, ballLabMini } from './balllab.js?v=6b0adbb8';
+import { isCarnival, renderCarnival, carnivalMini } from './carnival.js?v=6b0adbb8';
+import { watchGamePage, stopGamePage } from './watch.js?v=6b0adbb8';
 
 export const GAMES = [
   {
@@ -108,7 +108,7 @@ Ludicolo still visits the Guild occasionally. Whenever he enters the storage roo
 
 And Chandelure quietly turns the Lucky Den wheel so that the Golden Paw faces the wall.`,
     // Gemini's bond with the wheel: when Gemini spins, the slice also brings a twist (good, bad or chaos).
-    special: 'Gemini', winCap: 1000,
+    special: 'Gemini', winCap: 2000,
     twists: [
       ['Little Luck', 'good', 'Star Glow: Gemini’s luck doubles. Take this prize twice.'],
       ['Pocket Change', 'bad', 'Butterfingers: Gemini drops half of it on the way out.'],
