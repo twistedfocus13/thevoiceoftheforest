@@ -1,29 +1,29 @@
 // Gambling games (Lucky Den Gambling Corner and any game the GM adds). Each game is a prize wheel:
 // slices are sized by weight and picked by weight, like the GM's Wheel of Names wheels.
-import { markWinner } from './sparkle.js?v=6b0c409a';
-import * as store from './store.js?v=6b0c409a';
-import { unlockChar, charOpen, pinOf } from './charlock.js?v=6b0c409a';
-import { $, $$, esc, toast, num, uid } from './util.js?v=6b0c409a';
-import { modal, portrait } from './ui.js?v=6b0c409a';
-import * as sheet from './sheetdata.js?v=6b0c409a';
-import { shop } from './guild.js?v=6b0c409a';
-import { merged, editContent } from './content-store.js?v=6b0c409a';
-import { logRoll, me, addTeamFx } from './play.js?v=6b0c409a';
-import { luckyReaction, gmTodo } from './chatter.js?v=6b0c409a';
-import { ranks } from './rulebook.js?v=6b0c409a';
-import { isFortune, renderFortune, fortuneMini } from './fortune.js?v=6b0c409a';
-import { isSentry, renderSentry, sentryMini, sentryDue } from './sentry.js?v=6b0c409a';
-import { isDance, renderDance, danceMini, danceDue } from './dance.js?v=6b0c409a';
-import { isKitchen, renderKitchen, kitchenMini, kitchenDue } from './kitchen.js?v=6b0c409a';
-import { isNursery, renderNursery, nurseryDue } from './nursery.js?v=6b0c409a';
-import { isCafe, renderCafe, cafeDue, cafeMini } from './caferush.js?v=6b0c409a';
-import { isMailRun, renderMailRun, mailRunMini } from './mailrun.js?v=6b0c409a';
-import { isTruck, renderTruck, truckMini } from './truck.js?v=6b0c409a';
-import { isCards21, renderCards21, cards21Mini, c21Live } from './cards21.js?v=6b0c409a';
-import { isBattle, renderBattle, battleMini } from './battle.js?v=6b0c409a';
-import { isBallLab, renderBallLab, ballLabMini } from './balllab.js?v=6b0c409a';
-import { isCarnival, renderCarnival, carnivalMini } from './carnival.js?v=6b0c409a';
-import { watchGamePage, stopGamePage } from './watch.js?v=6b0c409a';
+import { markWinner } from './sparkle.js?v=6b0c6189';
+import * as store from './store.js?v=6b0c6189';
+import { unlockChar, charOpen, pinOf } from './charlock.js?v=6b0c6189';
+import { $, $$, esc, toast, num, uid } from './util.js?v=6b0c6189';
+import { modal, portrait } from './ui.js?v=6b0c6189';
+import * as sheet from './sheetdata.js?v=6b0c6189';
+import { shop } from './guild.js?v=6b0c6189';
+import { merged, editContent } from './content-store.js?v=6b0c6189';
+import { logRoll, me, addTeamFx } from './play.js?v=6b0c6189';
+import { luckyReaction, gmTodo } from './chatter.js?v=6b0c6189';
+import { ranks } from './rulebook.js?v=6b0c6189';
+import { isFortune, renderFortune, fortuneMini } from './fortune.js?v=6b0c6189';
+import { isSentry, renderSentry, sentryMini, sentryDue } from './sentry.js?v=6b0c6189';
+import { isDance, renderDance, danceMini, danceDue } from './dance.js?v=6b0c6189';
+import { isKitchen, renderKitchen, kitchenMini, kitchenDue } from './kitchen.js?v=6b0c6189';
+import { isNursery, renderNursery, nurseryDue } from './nursery.js?v=6b0c6189';
+import { isCafe, renderCafe, cafeDue, cafeMini } from './caferush.js?v=6b0c6189';
+import { isMailRun, renderMailRun, mailRunMini } from './mailrun.js?v=6b0c6189';
+import { isTruck, renderTruck, truckMini } from './truck.js?v=6b0c6189';
+import { isCards21, renderCards21, cards21Mini, c21Live } from './cards21.js?v=6b0c6189';
+import { isBattle, renderBattle, battleMini } from './battle.js?v=6b0c6189';
+import { isBallLab, renderBallLab, ballLabMini } from './balllab.js?v=6b0c6189';
+import { isCarnival, renderCarnival, carnivalMini } from './carnival.js?v=6b0c6189';
+import { watchGamePage, stopGamePage } from './watch.js?v=6b0c6189';
 
 export const GAMES = [
   {
