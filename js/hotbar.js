@@ -1,14 +1,14 @@
 // Character hotbar in the top banner: money, training points, held item,
 // garment, a quick World Map, and the three bag items the player pinned.
-import * as store from './store.js?v=6b0c3f73';
-import { $, esc, num, toast } from './util.js?v=6b0c3f73';
-import { modal } from './ui.js?v=6b0c3f73';
-import { mailWaiting, openMyMailbox } from './mailbox.js?v=6b0c3f73';
-import { sentryDue } from './sentry.js?v=6b0c3f73';
-import { kitchenDue } from './kitchen.js?v=6b0c3f73';
-import { nurseryDue } from './nursery.js?v=6b0c3f73';
-import { itemInfo, useBagItem, itemPopHTML } from './itemuse.js?v=6b0c3f73';
-import { openFriends, friendsOf, isOnline } from './friends.js?v=6b0c3f73';
+import * as store from './store.js?v=6b0c409a';
+import { $, esc, num, toast } from './util.js?v=6b0c409a';
+import { modal } from './ui.js?v=6b0c409a';
+import { mailWaiting, openMyMailbox } from './mailbox.js?v=6b0c409a';
+import { sentryDue } from './sentry.js?v=6b0c409a';
+import { kitchenDue } from './kitchen.js?v=6b0c409a';
+import { nurseryDue } from './nursery.js?v=6b0c409a';
+import { itemInfo, useBagItem, itemPopHTML } from './itemuse.js?v=6b0c409a';
+import { openFriends, friendsOf, isOnline } from './friends.js?v=6b0c409a';
 
 export const MAP_IMG = 'assets/maps/world_map.jpg';
 const meId = () => { try { return localStorage.getItem('dc.me.' + store.tableCode()) || ''; } catch { return ''; } };
