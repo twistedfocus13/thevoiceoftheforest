@@ -4,14 +4,14 @@
 // help it. The tent improving as they fix it": a camp scene. Machoke walks to a supply pile to pick up vines, sturdy branches or
 // leaves, then walks to the tent that calls for it and works on it. Each wobbly tent needs two fixes: torn -> patched -> sturdy.
 // A tent left too long collapses. Tap targets act on press (one listener on the scene; her 11-08 "it isn't taking the first time").
-import * as store from './store.js?v=6b0c6189';
-import { $, esc, toast, num } from './util.js?v=6b0c6189';
-import { me, logRoll } from './play.js?v=6b0c6189';
-import { dailyRoll } from './weather.js?v=6b0c6189';
-import { gameSay } from './chatter.js?v=6b0c6189';
-import { markWinner } from './sparkle.js?v=6b0c6189';
-import { faceSrc } from './sentry.js?v=6b0c6189';
-import { pageMusic } from './chiptune.js?v=6b0c6189';
+import * as store from './store.js?v=6b0c6499';
+import { $, esc, toast, num } from './util.js?v=6b0c6499';
+import { me, logRoll } from './play.js?v=6b0c6499';
+import { dailyRoll } from './weather.js?v=6b0c6499';
+import { gameSay } from './chatter.js?v=6b0c6499';
+import { markWinner } from './sparkle.js?v=6b0c6499';
+import { faceSrc } from './sentry.js?v=6b0c6499';
+import { pageMusic } from './chiptune.js?v=6b0c6499';
 
 export const isCafe = (g) => g.kind === 'cafe' || g.id === 'mess-hall-rush';
 // her site check 11-09: 🛖 and 🪵 are newer emoji that show as empty boxes on Windows 10 and older phones, so ⛺ and 🌲 are used

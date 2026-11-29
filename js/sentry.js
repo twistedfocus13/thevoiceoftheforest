@@ -1,15 +1,15 @@
 // Sentry Duty (from Explorers of Time/Sky): stand watch at the Woodland Base gate with Diglett and name each visitor
 // from their footprint. A daily guild chore every character is expected to do, not a gamble: an okay shift is just
 // doing your duty, a great shift pays Poké and can turn up a rare item. One shift per character per day.
-import * as store from './store.js?v=6b0c6189';
-import { $, $$, esc, toast, num, uid } from './util.js?v=6b0c6189';
-import { me, logRoll, gameBondGreat } from './play.js?v=6b0c6189';
-import { dailyRoll } from './weather.js?v=6b0c6189';
-import { gameSay } from './chatter.js?v=6b0c6189';
-import { markWinner } from './sparkle.js?v=6b0c6189';
-import * as sheet from './sheetdata.js?v=6b0c6189';
-import { portraitFile, formArt } from './ui.js?v=6b0c6189';
-import { pageMusic } from './chiptune.js?v=6b0c6189';
+import * as store from './store.js?v=6b0c6499';
+import { $, $$, esc, toast, num, uid } from './util.js?v=6b0c6499';
+import { me, logRoll, gameBondGreat } from './play.js?v=6b0c6499';
+import { dailyRoll } from './weather.js?v=6b0c6499';
+import { gameSay } from './chatter.js?v=6b0c6499';
+import { markWinner } from './sparkle.js?v=6b0c6499';
+import * as sheet from './sheetdata.js?v=6b0c6499';
+import { portraitFile, formArt } from './ui.js?v=6b0c6499';
+import { pageMusic } from './chiptune.js?v=6b0c6499';
 
 export const isSentry = (g) => g.kind === 'sentry' || g.id === 'sentry-duty';
 
