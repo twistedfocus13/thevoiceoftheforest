@@ -1,26 +1,26 @@
 // GM screen: run the session. Locked behind a GM passcode; GM-only data is encrypted with it.
-import * as store from './store.js?v=6b0c6499';
-import { HABITATS } from './habitats.js?v=6b0c6499';
-import * as sheet from './sheetdata.js?v=6b0c6499';
-import { ledger } from './vault.js?v=6b0c6499';
-import { $, $$, esc, num, uid, clamp, die, roll, sum, pool, toast, download, timeAgo } from './util.js?v=6b0c6499';
-import { WEATHERS, currentWeather, setWeather, startEvent, clearWeather } from './weather.js?v=6b0c6499';
-import { portrait, bar, modal, closeModal, maxHp, diceFaces } from './ui.js?v=6b0c6499';
-import { LOOT, DUNGEON_EVENTS, DUNGEON_TYPES, MISSION_GP, STATUSES, RANK_NAMES } from './content.js?v=6b0c6499';
-import { combatOrder, orderList, partyStrip, diceLog, logRoll, viewCharacter, addItem, statVal, clearBoosts, BADGE_FOR_RANK, beginnerCatchUp } from './play.js?v=6b0c6499';
-import { giftNote } from './mailbox.js?v=6b0c6499';
-import { guildResidents, palKey, rankOf } from './gym.js?v=6b0c6499';
-import { missionCard, askWhoDid, MISSION_SCHEMA, shop, SHOP_SCHEMA } from './guild.js?v=6b0c6499';
-import { merged, editContent } from './content-store.js?v=6b0c6499';
-import { loadIndex, ixLink, INDEX_SCHEMA } from './effects.js?v=6b0c6499';
-import { CONFIG } from './config.js?v=6b0c6499';
-import { gmGimmighoulHTML } from './gimmighoul.js?v=6b0c6499';
-import { locations, spots, personalityTypes } from './friendzone.js?v=6b0c6499';
-import { nurseryRecruits, nurseryJoined } from './nursery.js?v=6b0c6499';
-import { lootMenuHTML, bindLootMenu } from './lootmenu.js?v=6b0c6499';
-import { openEnemyBuilder, addToBattle, enemyBoardHTML, bindEnemyBoard } from './enemybuilder.js?v=6b0c6499';
-import { rankFor, guildName } from './guild.js?v=6b0c6499';
-import { gmPinsHTML, bindGmPins } from './charlock.js?v=6b0c6499';
+import * as store from './store.js?v=6b0c6791';
+import { HABITATS } from './habitats.js?v=6b0c6791';
+import * as sheet from './sheetdata.js?v=6b0c6791';
+import { ledger } from './vault.js?v=6b0c6791';
+import { $, $$, esc, num, uid, clamp, die, roll, sum, pool, toast, download, timeAgo } from './util.js?v=6b0c6791';
+import { WEATHERS, currentWeather, setWeather, startEvent, clearWeather } from './weather.js?v=6b0c6791';
+import { portrait, bar, modal, closeModal, maxHp, diceFaces } from './ui.js?v=6b0c6791';
+import { LOOT, DUNGEON_EVENTS, DUNGEON_TYPES, MISSION_GP, STATUSES, RANK_NAMES } from './content.js?v=6b0c6791';
+import { combatOrder, orderList, partyStrip, diceLog, logRoll, viewCharacter, addItem, statVal, clearBoosts, BADGE_FOR_RANK, beginnerCatchUp } from './play.js?v=6b0c6791';
+import { giftNote } from './mailbox.js?v=6b0c6791';
+import { guildResidents, palKey, rankOf } from './gym.js?v=6b0c6791';
+import { missionCard, askWhoDid, MISSION_SCHEMA, shop, SHOP_SCHEMA } from './guild.js?v=6b0c6791';
+import { merged, editContent } from './content-store.js?v=6b0c6791';
+import { loadIndex, ixLink, INDEX_SCHEMA } from './effects.js?v=6b0c6791';
+import { CONFIG } from './config.js?v=6b0c6791';
+import { gmGimmighoulHTML } from './gimmighoul.js?v=6b0c6791';
+import { locations, spots, personalityTypes } from './friendzone.js?v=6b0c6791';
+import { nurseryRecruits, nurseryJoined } from './nursery.js?v=6b0c6791';
+import { lootMenuHTML, bindLootMenu } from './lootmenu.js?v=6b0c6791';
+import { openEnemyBuilder, addToBattle, enemyBoardHTML, bindEnemyBoard } from './enemybuilder.js?v=6b0c6791';
+import { rankFor, guildName } from './guild.js?v=6b0c6791';
+import { gmPinsHTML, bindGmPins } from './charlock.js?v=6b0c6791';
 
 const PORTRAIT_LIST = ['abra', 'swablu', 'aegislash', 'beedrill', 'castform', 'chandelure', 'cottonee', 'diglett', 'golett', 'hariyama', 'jangmoo', 'ludicolo', 'maushold', 'ralts', 'scolipede', 'tinkatink', 'beautifly', 'chatot', 'cleffa', 'ekans', 'gengar', 'groudon', 'kecleon', 'koffing', 'magnemite', 'medicham', 'mudkip', 'pikachu', 'riolu', 'skuntank', 'slakoth', 'sudowoodo', 'teddiursa', 'wigglytuff', 'wingull', 'zubat'];
 const ENEMY_SCHEMA = ['name', 'species', 'rank', 'hp', 'def', 'sdef', 'Strength', 'Dexterity', 'Special', 'Insight', 'Alert', 'Brawl', 'Channel', 'Evasion', 'Clash', 'will'];
@@ -93,7 +93,8 @@ export async function renderGM(main) {
     <p class="small muted" style="margin:4px 0 0">Dungeons explored: only names are kept. Floors and items change every time you go in.</p>
     ${sess.dungeon ? `<label class="f" style="margin-top:8px">Description of ${esc(sess.dungeon)} <span class="small muted">(everyone sees it on the tabletop)</span><textarea id="ddesc" rows="3" maxlength="600" placeholder="e.g. A damp cave where the walls hum at night…">${esc(store.get('dungeonDesc/' + dKey(sess.dungeon)) || '')}</textarea></label>` : ''}
     ${sess.dungeon ? `<label class="f" style="margin-top:8px">Habitat of ${esc(sess.dungeon)} <span class="small muted">(walls, moss, ground and extras on the tabletop; wild Pokémon picked at random from it)</span><select id="dhab"><option value="">None</option>${HABITATS.map(([n, ic]) => `<option value="${esc(n)}" ${store.get('dungeonHabitat/' + dKey(sess.dungeon)) === n ? 'selected' : ''}>${ic} ${esc(n)}</option>`).join('')}</select></label>` : ''}
-    <div class="row" style="margin-top:8px"><span class="pix" style="font-size:20px">Floor ${sess.floor || 1}</span><button class="btn alt sm" id="fdown">−</button><button class="btn alt sm" id="fup">Next floor</button><button class="btn alt sm" id="dleave">Leave dungeon</button></div>
+    ${sess.dungeon ? `<label class="f" style="margin-top:8px">Floors of ${esc(sess.dungeon)} go<select id="ddir"><option value="down">Down: B1F, B2F… (stairs go down)</option><option value="up" ${store.get('dungeonUp/' + dKey(sess.dungeon)) ? 'selected' : ''}>Up: 1F, 2F… (stairs go up, like a tower)</option></select></label>` : ''}
+    <div class="row" style="margin-top:8px"><span class="pix" style="font-size:20px">Floor ${store.get('dungeonUp/' + dKey(sess.dungeon || '')) ? '' : 'B'}${sess.floor || 1}F</span><button class="btn alt sm" id="fdown">−</button><button class="btn alt sm" id="fup">Next floor</button><button class="btn alt sm" id="dleave">Leave dungeon</button></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="dtt">🗺️ Create on the tabletop</button></div><p class="small muted" style="margin:4px 0 0">${sess.dungeon ? `Makes ${esc(sess.dungeon)} floor ${sess.floor || 1} on your tabletop (the GM’s, linked to this table): it asks you once there, then builds the floor with its name, number and description.` : 'Pick or add a dungeon above first, then this makes its floor on your tabletop.'}</p>
     <div class="row" style="margin-top:10px"><button class="btn" id="event">Roll event (every 2 tiles)</button><button class="btn alt" id="wind">+1 turn on floor (${G.windTurns || 0})</button></div>
     <div id="evres" class="result">${G.lastEvent ? `${G.lastEvent.html}${G.lastEvent.say ? '<button class="btn alt sm" id="evrev">Tell the players</button>' : ''}` : ''}</div>
@@ -374,6 +375,8 @@ function bindGM(main) {
   s('#dfloors').onchange = (e) => store.set('session/floors', num(e.target.value));
   // her ask 11-22 (UPDATE 8): a description per dungeon + send this floor to the tabletop (it listens to tables/<code>/ttreq)
   // her ask 11-29: a habitat per dungeon (The World of Pokémon lists, js/habitats.js)
+  // her ask 11-29: 'Make the stairs go up or down (depending on if it is a BF or F)'
+  if (s('#ddir')) s('#ddir').onchange = (e) => store.set('dungeonUp/' + dKey(sess.dungeon), e.target.value === 'up' || null);
   if (s('#dhab')) s('#dhab').onchange = (e) => store.set('dungeonHabitat/' + dKey(sess.dungeon), e.target.value || null);
   if (s('#ddesc')) s('#ddesc').onchange = (e) => store.set('dungeonDesc/' + dKey(sess.dungeon), e.target.value.trim().slice(0, 600) || null);
   if (s('#dtt')) s('#dtt').onclick = () => {
@@ -382,7 +385,7 @@ function bindGM(main) {
     if (s('#ddesc')) store.set('dungeonDesc/' + dKey(sess.dungeon), desc || null);
     const habitat = s('#dhab')?.value || null, list = ((HABITATS.find(([n]) => n === habitat) || [])[2] || []).slice(), wild = [];
     while (list.length && wild.join(', ').length < 170) wild.push(list.splice(Math.floor(Math.random() * list.length), 1)[0]);   // random wild Pokémon from the habitat
-    store.set('ttreq', { t: Date.now(), dungeon: sess.dungeon, floor: sess.floor || 1, floors: sess.floors || null, desc: desc || null, habitat, wild: wild.join(', ') || null });
+    store.set('ttreq', { t: Date.now(), dungeon: sess.dungeon, floor: sess.floor || 1, floors: sess.floors || null, desc: desc || null, habitat, wild: wild.join(', ') || null, up: s('#ddir')?.value === 'up' });
     toast('Sent to the tabletop: it asks you there, then builds the floor');
   };
   s('#wxset').onclick = () => { setWeather(s('#wxpick').value); toast('Weather set'); };
@@ -619,7 +622,7 @@ Guildmaster Beautifly</textarea></label>
     const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const nc = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => abc[b % abc.length]).join('');
     if (!confirm(`Move this table to the new code ${nc}? Players will need the new code (or the new player link). The GM passcode stays the same.`)) return;
     const saved = store.exportJSON(); const pass = (() => { try { return localStorage.getItem('dc.gmpass.' + store.tableCode()); } catch { return null; } })();
-    const { openTable } = await import('./app.js?v=6b0c6499');
+    const { openTable } = await import('./app.js?v=6b0c6791');
     try { if (pass) localStorage.setItem('dc.gmpass.' + nc, pass); } catch { /* ignore */ }
     await openTable(nc); store.importJSON(saved);
     toast('Table moved to ' + nc + (pass ? '' : ' — unlock the GM screen again'));
