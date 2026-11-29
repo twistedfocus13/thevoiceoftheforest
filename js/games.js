@@ -1,29 +1,29 @@
 // Gambling games (Lucky Den Gambling Corner and any game the GM adds). Each game is a prize wheel:
 // slices are sized by weight and picked by weight, like the GM's Wheel of Names wheels.
-import { markWinner } from './sparkle.js?v=6b0adbb8';
-import * as store from './store.js?v=6b0adbb8';
-import { unlockChar, charOpen, pinOf } from './charlock.js?v=6b0adbb8';
-import { $, $$, esc, toast, num, uid } from './util.js?v=6b0adbb8';
-import { modal, portrait } from './ui.js?v=6b0adbb8';
-import * as sheet from './sheetdata.js?v=6b0adbb8';
-import { shop } from './guild.js?v=6b0adbb8';
-import { merged, editContent } from './content-store.js?v=6b0adbb8';
-import { logRoll, me, addTeamFx } from './play.js?v=6b0adbb8';
-import { luckyReaction, gmTodo } from './chatter.js?v=6b0adbb8';
-import { ranks } from './rulebook.js?v=6b0adbb8';
-import { isFortune, renderFortune, fortuneMini } from './fortune.js?v=6b0adbb8';
-import { isSentry, renderSentry, sentryMini, sentryDue } from './sentry.js?v=6b0adbb8';
-import { isDance, renderDance, danceMini, danceDue } from './dance.js?v=6b0adbb8';
-import { isKitchen, renderKitchen, kitchenMini, kitchenDue } from './kitchen.js?v=6b0adbb8';
-import { isNursery, renderNursery, nurseryDue } from './nursery.js?v=6b0adbb8';
-import { isCafe, renderCafe, cafeDue, cafeMini } from './caferush.js?v=6b0adbb8';
-import { isMailRun, renderMailRun, mailRunMini } from './mailrun.js?v=6b0adbb8';
-import { isTruck, renderTruck, truckMini } from './truck.js?v=6b0adbb8';
-import { isCards21, renderCards21, cards21Mini, c21Live } from './cards21.js?v=6b0adbb8';
-import { isBattle, renderBattle, battleMini } from './battle.js?v=6b0adbb8';
-import { isBallLab, renderBallLab, ballLabMini } from './balllab.js?v=6b0adbb8';
-import { isCarnival, renderCarnival, carnivalMini } from './carnival.js?v=6b0adbb8';
-import { watchGamePage, stopGamePage } from './watch.js?v=6b0adbb8';
+import { markWinner } from './sparkle.js?v=6b0c3f73';
+import * as store from './store.js?v=6b0c3f73';
+import { unlockChar, charOpen, pinOf } from './charlock.js?v=6b0c3f73';
+import { $, $$, esc, toast, num, uid } from './util.js?v=6b0c3f73';
+import { modal, portrait } from './ui.js?v=6b0c3f73';
+import * as sheet from './sheetdata.js?v=6b0c3f73';
+import { shop } from './guild.js?v=6b0c3f73';
+import { merged, editContent } from './content-store.js?v=6b0c3f73';
+import { logRoll, me, addTeamFx } from './play.js?v=6b0c3f73';
+import { luckyReaction, gmTodo } from './chatter.js?v=6b0c3f73';
+import { ranks } from './rulebook.js?v=6b0c3f73';
+import { isFortune, renderFortune, fortuneMini } from './fortune.js?v=6b0c3f73';
+import { isSentry, renderSentry, sentryMini, sentryDue } from './sentry.js?v=6b0c3f73';
+import { isDance, renderDance, danceMini, danceDue } from './dance.js?v=6b0c3f73';
+import { isKitchen, renderKitchen, kitchenMini, kitchenDue } from './kitchen.js?v=6b0c3f73';
+import { isNursery, renderNursery, nurseryDue } from './nursery.js?v=6b0c3f73';
+import { isCafe, renderCafe, cafeDue, cafeMini } from './caferush.js?v=6b0c3f73';
+import { isMailRun, renderMailRun, mailRunMini } from './mailrun.js?v=6b0c3f73';
+import { isTruck, renderTruck, truckMini } from './truck.js?v=6b0c3f73';
+import { isCards21, renderCards21, cards21Mini, c21Live } from './cards21.js?v=6b0c3f73';
+import { isBattle, renderBattle, battleMini } from './battle.js?v=6b0c3f73';
+import { isBallLab, renderBallLab, ballLabMini } from './balllab.js?v=6b0c3f73';
+import { isCarnival, renderCarnival, carnivalMini } from './carnival.js?v=6b0c3f73';
+import { watchGamePage, stopGamePage } from './watch.js?v=6b0c3f73';
 
 export const GAMES = [
   {
@@ -342,6 +342,15 @@ export function renderGames(main, [arg, sub]) {
   };
   refreshSpinner(); drawLunches();
 
+  // her ask 11-28: 'All the money given to the lucky den goes into the guild coffers immediately'
+  // (spin costs, the 200 Poké Show-off/Empty Pockets spins, and what Bankrupt takes)
+  const houseKeeps = g.id === 'lucky-den';
+  const toCoffers = (c, amt, why) => {
+    if (!houseKeeps || !(amt > 0)) return '';
+    store.update('guild', (x) => ({ ...x, coffers: num(x?.coffers) + amt }));
+    store.pushLimited('ledger', { t: Date.now(), guild: c.guild === 'vanguard' ? 'vanguard' : 'woodland', text: `${c.nickname}: ${why} at ${g.name}`, amt }, 400);
+    return ` · ${amt.toLocaleString()} Poké went to the guild coffers`;
+  };
   // after a spin: pay out Poké, offer item pickers and the lunch choice
   async function payout(n, p, tw, c) {
     const box = $('#claims', main); const parts = [];
@@ -359,7 +368,9 @@ export function renderGames(main, [arg, sub]) {
     if (/\bbankrupt\b/i.test(n) || /\bbankrupt\b/i.test(p || '')) {
       const had = num(((store.get('party') || {})[c.id] || c).poke);
       if (had > 0) givePoke(c.id, -had);
-      parts.push(`<p class="claim bankrupt">💸 <b>BANKRUPT!</b> ${esc(c.nickname)} loses all ${had.toLocaleString()} Poké they were carrying.</p>`);
+      const went = toCoffers(c, had, 'Bankrupt took their Poké');
+      if (went) logRoll(c.nickname, `${g.name} — Bankrupt`, null, `${had.toLocaleString()} Poké went to the guild coffers`, 'note');
+      parts.push(`<p class="claim bankrupt">💸 <b>BANKRUPT!</b> ${esc(c.nickname)} loses all ${had.toLocaleString()} Poké they were carrying.${went ? ' 🏦 It all goes into the guild coffers.' : ''}</p>`);
       poke = 0;
     }
     if (poke) { givePoke(c.id, poke); parts.push(`<p class="claim ok">🪙 <b>+${poke.toLocaleString()} Poké</b> added to ${esc(c.nickname)}’s Poké.</p>`); }
@@ -422,6 +433,8 @@ export function renderGames(main, [arg, sub]) {
       if (num(c.poke) < paid) { toast(`${c.nickname} needs ${paid.toLocaleString()} Poké to spin (has ${num(c.poke).toLocaleString()})`); return; }
       givePoke(c.id, -paid); store.set(nextCostPath(), null);
     }
+    const paidNote = toCoffers(c, paid, 'paid to spin');
+    if (paidNote) toast(`🏦 ${paid.toLocaleString()} Poké went to the guild coffers`);
     spinning = true; drawSpinBtn(); drawSpinners();
     const i = pick(g, activeLunch(c.id) ? isLunchSlice : () => false);
     const total = g.slices.reduce((s, [, w]) => s + w, 0);
@@ -442,7 +455,7 @@ export function renderGames(main, [arg, sub]) {
       $('#res', main).innerHTML = `<div class="big">${esc(n)}</div>${p ? `<p>${esc(p)}</p>` : '<p class="small muted">Your GM tells you what you won.</p>'}`
         + (tw ? `<div class="twist ${tw[1]}"><b>${TWIST[tw[1]][0]} ${esc(g.special)}’s ${TWIST[tw[1]][1]}</b><p>${esc(tw[2])}</p>${/Metronome wheel/i.test(tw[2]) ? '<a class="gemini-wag" href="#/games/gemini-metronome">Spin Gemini’s Metronome wheel →</a>' : ''}</div>` : '');
       const capNote = await payout(n, p, tw, (store.get('party') || {})[c.id] || c);
-      logRoll(c.nickname, `${g.name} — spin`, null, (paid ? `paid ${paid} Poké · ` : '') + n + (p ? ` (${p})` : '') + (tw ? ` · ${g.special}’s ${TWIST[tw[1]][1].toLowerCase()}: ${tw[2]}` : '') + (capNote ? ` · capped by the ${Number(g.winCap).toLocaleString()} Poké daily limit` : ''), 'note');
+      logRoll(c.nickname, `${g.name} — spin`, null, (paid ? `paid ${paid} Poké${paidNote ? ' (to the guild coffers)' : ''} · ` : '') + n + (p ? ` (${p})` : '') + (tw ? ` · ${g.special}’s ${TWIST[tw[1]][1].toLowerCase()}: ${tw[2]}` : '') + (capNote ? ` · capped by the ${Number(g.winCap).toLocaleString()} Poké daily limit` : ''), 'note');
       if (g.id === 'lucky-den') luckyReaction(c.nickname, n, p);
       toast(`${g.name}: ${n}`);
     };
