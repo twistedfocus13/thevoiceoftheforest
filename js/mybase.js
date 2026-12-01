@@ -120,8 +120,8 @@ export function openBase(ownerId, { from = null } = {}) {
       ${catTab === 'season' ? `<div class="base-pal">${Object.entries(se.items).map(([k, it]) => pick(k, it, own)).join('')}</div>`
         : catTab === 'sale' ? `<p class="small muted">Last season’s spooky pieces, now ${SALE.off}% off while they last.</p><div class="base-pal">${Object.entries(SALE.items).map(([k, it]) => pick(k, it, own)).join('')}</div>`
         : catTab === 'decor' ? groups(Object.entries(DECOR).filter(([, it]) => it[5] === 'shop'), (k, it) => pick(k, it, own))
-        : `<p class="small muted">These can’t be bought. 🎮 = won now and then when you win a game; 📬 = found on mail missions and Mail Runs. Up to 3 a day.</p>
-          ${groups(Object.entries(DECOR).filter(([, it]) => it[5] !== 'shop'), (k, it) => `<div class="base-pick ${own[k] ? '' : 'locked'}"><img src="${it[1]}" alt=""><b>${esc(it[0])}</b><small>${it[5] === 'mail' ? '📬' : '🎮'}${own[k] ? ` · have ${own[k]}` : ' · not found yet'}</small></div>`)}`}</div>`; };
+        : `<p class="small muted">These can’t be bought. 🎮 = won now and then when you win a game; 📬 = found on mail missions and Mail Runs. Up to 3 a day. 🍂 = for joining the Harvest Feast at Woodland Base.</p>
+          ${groups(Object.entries(DECOR).filter(([, it]) => it[5] !== 'shop'), (k, it) => `<div class="base-pick ${own[k] ? '' : 'locked'}"><img src="${it[1]}" alt=""><b>${esc(it[0])}</b><small>${it[5] === 'mail' ? '📬' : it[5] === 'feast' ? '🍂' : '🎮'}${own[k] ? ` · have ${own[k]}` : ' · not found yet'}</small></div>`)}`}</div>`; };
   const pick = (k, it, own) => `<button class="base-pick ${buying === k ? 'on' : ''}" data-buy="${k}"><img src="${it[1]}" alt=""><b>${esc(it[0])}</b><small>${WAS[k] ? `<s>${WAS[k]}</s> ` : ''}${it[4]} Poké${own[k] ? ` · have ${own[k]}` : ''}</small></button>`;
   const groups = (list, card) => { const by = new Map(); for (const [k, it] of list) { const g = (KINDS.find(([kk]) => kk === it[6]) || [, 'Other'])[1]; if (!by.has(g)) by.set(g, []); by.get(g).push(card(k, it)); }
     return [...by].map(([g, cards]) => `<h4 class="base-grp">${esc(g)}</h4><div class="base-pal">${cards.join('')}</div>`).join(''); };
