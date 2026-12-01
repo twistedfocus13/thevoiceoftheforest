@@ -108,7 +108,27 @@ const CARN_BARS = ['Am', 'Am', 'E7', 'E7', 'E7', 'E7', 'Am', 'Am', 'Dm', 'Dm', '
 const CARN_BASS = CARN_BARS.flatMap(([r]) => [r, 0, 0, 0, 0, 0]);
 const CARN_COMP = CARN_BARS.flatMap(([, ch]) => [0, 0, ch, 0, ch, 0]);
 const CARN_ARP = CARN_BARS.flatMap(([, ch], k) => [0, 0, 0, 0, 0, k % 2 ? ch[2] + 24 : 0]);
+// The Harvest Feast clearing (fall event): "Rain at the Table", an original 8-bar loop in G, 4/4 at 72 BPM (about 27 s).
+// Fingerpicked guitar chords and a soft felt-piano melody, one melody note per beat (0 = hold the note before), with steady
+// rain and now and then a low gust of wind underneath. Gadd9 D/F# Em7 Cmaj7 | G/B Am7 Cadd9 Dsus4-D.
+const FEAST_BARS = [ // [bass, guitar chord, melody (4 beats)] (+ a second chord for beats 3-4)
+  [43, [55, 59, 62, 69], [71, 69, 67, 0]], [42, [57, 62, 66, 69], [69, 66, 64, 0]],
+  [40, [52, 55, 59, 62], [67, 71, 69, 67]], [48, [52, 55, 59, 64], [64, 0, 67, 0]],
+  [47, [55, 59, 62, 67], [74, 71, 69, 67]], [45, [55, 60, 64, 67], [69, 72, 71, 0]],
+  [48, [55, 60, 62, 64], [67, 64, 62, 0]], [50, [57, 62, 67, 69], [67, 0, 66, 69], [57, 62, 66, 69]]];
+const FEAST_LEAD = []; const FEAST_LEN = []; const FEAST_BASS = []; const FEAST_ARP = [];
+const PICK = [0, 1, 2, 3, 0, 2, 1, 3];   // the fingerpicking order over one bar's eight eighths
+for (const [bass, ch, mel, ch2] of FEAST_BARS) {
+  for (let e = 0; e < 8; e++) {
+    const beat = e >> 1; const n = e % 2 === 0 ? mel[beat] : 0; let len = 0;
+    if (n) { len = 2; for (let b = beat + 1; b < 4 && mel[b] === 0; b++) len += 2; }
+    FEAST_LEAD.push(n); FEAST_LEN.push(len);
+    FEAST_BASS.push(e === 0 || e === 4 ? bass : 0);
+    FEAST_ARP.push((e >= 4 && ch2 ? ch2 : ch)[PICK[e]]);
+  }
+}
 const SONGS = {
+  feast: { bpm: 72, lead: FEAST_LEAD, leadLens: FEAST_LEN, bass: FEAST_BASS, arp: FEAST_ARP, felt: true, wind: true },
   battle: { bpm: 168, lead: BATTLE_LEAD, bass: BATTLE_BASS, drums: BATTLE_DRUMS, hat: 1, leadVol: 0.045, leadLen: 0.8 },
   dance: { bpm: 160, lead: LEAD, bass: BASS, hat: 2 },
   beach: { bpm: 132, lead: BEACH_LEAD, bass: BEACH_BASS, arp: BEACH_ARP, hat: 4, waves: 32, leadVol: 0.04 },
@@ -183,6 +203,16 @@ function wave(t) {
   s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + 2.7);
 }
 
+// a low gust of wind (the feast clearing): band-passed noise that swells, sweeps and dies away
+function gust(t) {
+  const dur = 3 + Math.random() * 2.5; const len = Math.floor(ctx.sampleRate * dur); const buf = ctx.createBuffer(1, len, ctx.sampleRate); const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const s = ctx.createBufferSource(); const f = ctx.createBiquadFilter(); const g = ctx.createGain(); s.buffer = buf;
+  f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(260, t); f.frequency.linearRampToValueAtTime(520 + Math.random() * 200, t + dur * 0.5); f.frequency.linearRampToValueAtTime(240, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + dur * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.05);
+}
+
 // march drums: a low thump that drops in pitch, and a crisp noise snare
 function kick(t) {
   const o = ctx.createOscillator(); const g = ctx.createGain(); o.type = 'sine';
@@ -208,7 +238,14 @@ function pump(until = ctx.currentTime + 0.25) {
       const lows = S.bass.slice(i, i + BAR).filter(Boolean);
       if (lows.length) { const r = Math.min(...lows) % 12 + 48; [[r, -0.5], [r + 7, 0.5], [r + 12, 0]].forEach(([n, pan]) => voice(N(n), t, EIGHTH * BAR * 1.1, { type: 'sawtooth', vol: S.bell ? 0.008 : 0.011, pan, attack: EIGHTH * 2, detune: 7, cut: 900, send: 0.5 })); }
     }
-    if (S.bell) { // music box: everything rings like little tuned teeth, in a big soft hall
+    if (S.felt) { // the feast clearing: a soft felt piano over a fingerpicked nylon guitar, quiet under the rain
+      if (S.lead[i]) { const d = EIGHTH * (S.leadLens[i] || 2);
+        voice(N(S.lead[i]), t, d * 1.1, { type: 'triangle', vol: 0.07, pan: 0.12, attack: 0.012, cut: 1700, send: 0.42, delay: 0.1 });
+        voice(N(S.lead[i] + 12), t, Math.min(d, EIGHTH * 1.6), { type: 'sine', vol: 0.014, pan: 0.2, send: 0.35 }); }
+      if (S.bass[i]) voice(N(S.bass[i]), t, EIGHTH * 3.6, { type: 'sine', vol: 0.075, send: 0.12 });
+      if (S.arp?.[i]) voice(N(S.arp[i]), t, EIGHTH * 3, { type: 'triangle', vol: 0.03, pan: i % 2 ? 0.35 : -0.35, attack: 0.003, cut: 2400, send: 0.3 });
+      if (S.wind && i % 16 === 0 && Math.random() < 0.4) gust(t + Math.random() * EIGHTH * 8);
+    } else if (S.bell) { // music box: everything rings like little tuned teeth, in a big soft hall
       if (S.lead[i]) { voice(N(S.lead[i]), t, EIGHTH * 5, { type: 'sine', vol: 0.085, pan: 0.15, send: 0.45, delay: 0.15 }); voice(N(S.lead[i] + 12), t, EIGHTH * 1.5, { type: 'triangle', vol: 0.018, pan: -0.2, send: 0.4 }); }
       if (S.bass[i]) voice(N(S.bass[i] + 12), t, EIGHTH * 5, { type: 'sine', vol: 0.05, send: 0.3 });
       if (S.arp?.[i]) voice(N(S.arp[i]), t, EIGHTH * 3, { type: 'sine', vol: 0.032, pan: i % 2 ? 0.55 : -0.55, send: 0.5 });
@@ -270,6 +307,16 @@ export function stopRain() {
   clearInterval(dripLoop); dripLoop = 0; if (!rainNodes || !ctx) return;
   const { src, g } = rainNodes; rainNodes = null;
   g.gain.setValueAtTime(g.gain.value, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6); src.stop(ctx.currentTime + 0.7);
+}
+// the feast clearing: fade the music (and rain) in or out over a moment; muted stays silent
+export function fadeMusic(to, secs = 1.2) {
+  if (!ctx || !master) return; const t = ctx.currentTime; const g = master.gain;
+  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(muted() ? 0 : to, t + secs);
+}
+// a crunchy rustle of leaves (the leaf pile): a few quick bursts of bright noise, loud enough over the rain
+export function rustle() {
+  try { ensureAudio(); } catch { return; } if (!ctx) return; const t = ctx.currentTime;
+  for (let i = 0; i < 7; i++) swish(t + i * 0.045 + Math.random() * 0.03, 0.09 + Math.random() * 0.06, 0.32, 1500 + Math.random() * 1500);
 }
 export function stepSound(dir) { if (!ctx) return; const t = ctx.currentTime; tone(N(STEP_NOTE[dir] || 76), t, 0.18, 'square', 0.09); tone(N((STEP_NOTE[dir] || 76) + 12), t + 0.05, 0.12, 'square', 0.04); }
 export function missSound() { if (!ctx) return; const t = ctx.currentTime; tone(110, t, 0.25, 'sawtooth', 0.08); tone(98, t + 0.08, 0.25, 'sawtooth', 0.06); }
