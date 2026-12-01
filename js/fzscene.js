@@ -24,6 +24,10 @@ export const MAPS = {
     ['mossy-hollow', WB + 'mossy.jpg', 3.5, 0], ['miltankshake', WB + 'miltankshack.jpg', 3.5, 3, 1, 'Miltankshack'],
     ['chapter-2', WB + 'c_bl.jpg', 4.5, 0], ['hearthstone-circle', WB + 'hearth.jpg', 4.5, 1], ['mushroom-rest', WB + 'mushroom.jpg', 4.5, 2], ['chapter-6', WB + 'c_br.jpg', 4.5, 3]],
 };
+// the fall event (September to November): the Harvest Feast clearing, a wide square along the bottom of Woodland Base
+// (tap it: js/fallfeast.js). ?fall=1 in the address shows it any time (for trying it out).
+export const FALL_ON = () => [8, 9, 10].includes(new Date().getMonth()) || /[?&]fall=1/.test(location.search);
+if (FALL_ON()) MAPS['woodland-base'].push(['harvest-clearing', 'assets/fall/clearing_sq.png', 5.5, 0, [4, 1.25], '🍂 Harvest Feast']);
 // her ask 11-01: 'my-base' (the forest square right of the Guild) is each player's own base from Beginner rank (mybase.js)
 // a square that zooms in to a different picture than the one on the map
 export const ZOOM_PICS = { 'gravity-falls-guild': WB + 'guild_inside.jpg' };
@@ -134,7 +138,7 @@ export async function mountFzScene(box, cubes, mapId = '', solo = '') {
     if (!rooms.length) { box.remove(); return; }
     W = rooms.length * 190; H = 200;
   }
-  box.innerHTML = `<div class="fzs-strip ${map ? 'fzs-map' : ''}" style="width:${W}px;height:${H}px">${rooms.map((r) => `<div class="fzs-cube ${r.img ? 'pic' : ''} ${r.name ? 'has-info' : ''} ${r.locked ? 'locked' : ''}" data-key="${esc(r.key || '')}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;${r.img ? `background-image:url(${r.img}?v=4)` : ''}">${r.locked ? '<span class="fzs-lock">🔒</span>' : ''}${r.name ? `<span class="fzs-cube-nm${!/\s/.test(r.name) && r.name.length > 9 ? ' nm-long' : ''}">${r.locked ? '🔒 ' : ''}${esc(r.name)}</span>` : ''}</div>`).join('')}</div>`;
+  box.innerHTML = `<div class="fzs-strip ${map ? 'fzs-map' : ''}" style="width:${W}px;height:${H}px">${rooms.map((r) => `<div class="fzs-cube ${r.img ? 'pic' : ''} ${r.name ? 'has-info' : ''} ${r.locked ? 'locked' : ''}" data-key="${esc(r.key || '')}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;${r.img ? `background-image:url(${r.img}?v=6b0c6791)` : ''}">${r.locked ? '<span class="fzs-lock">🔒</span>' : ''}${r.name ? `<span class="fzs-cube-nm${!/\s/.test(r.name) && r.name.length > 9 ? ' nm-long' : ''}">${r.locked ? '🔒 ' : ''}${esc(r.name)}</span>` : ''}</div>`).join('')}</div>`;
   box.classList.add('ready', solo ? 'solo' : map ? 'map' : 'row'); box.style.setProperty('--fzh', H + 14 + 'px');
   const strip = box.firstChild;
   // her ask 11-01: the Friend Zone and bases follow the weather and the time of day, like the nursery
