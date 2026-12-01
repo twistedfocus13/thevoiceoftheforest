@@ -11,6 +11,7 @@ import { guildSay } from './chatter.js?v=6b0c6791';
 import { myId } from './app.js?v=6b0c6791';
 import { hasBase, openBase } from './mybase.js?v=6b0c6791';
 import { shackButtons } from './miltank.js?v=6b0c6791';
+import { openFeast, fallHubDecor } from './fallfeast.js?v=6b0c6791';
 
 export const LOCATIONS = [
   {
@@ -247,7 +248,8 @@ export function renderFriendZone(main, [arg]) {
       const recBy = new Map(Object.values(recruits).flatMap((x) => Object.values(x || {})).filter((r) => r?.by).map((r) => [moveKey(r.name) + (r.walk ? '#dressed' : ''), r.by]));   // her ask 11-08: the scarf Pichu and the plain Pichu are different recruits
       cubes.forEach((c) => c.mons.forEach((x) => { const by = recBy.get(moveKey(x.label || x.name) + (x.walk ? '#dressed' : '')) || byOf(x.label || x.name) || byOf(x.name); if (by) x.by = by; }));
       fzAreas = cubes.filter((c) => !c.locked).map((c) => ({ key: c.key, name: areaName(loc, c), mons: c.mons.map((x) => x.label || x.name) }));
-      mountFzScene(box, mapped ? cubes : cubes.filter((x) => x.mons.length), mapped ? loc.id : '');
+      mountFzScene(box, mapped ? cubes : cubes.filter((x) => x.mons.length), mapped ? loc.id : '')
+        .then(() => { if (mapped && loc.id === 'woodland-base') fallHubDecor(box); });   // the fall event's leaves, pumpkins and garlands
       // on a map camp the spot boxes live inside their squares. Tap a square (her ask 10-29): it zooms in to a big view
       // of its picture with its own Pokémon walking around, and its box underneath (the real box moves into the popup so
       // Recruit and the GM buttons keep working, and moves back when it closes; the staff and Woodland Base squares show a copy of the staff box and the camp box)
@@ -257,10 +259,11 @@ export function renderFriendZone(main, [arg]) {
           const key = e.detail; const sq = $(`.fzs-cube[data-key="${key}"]`, box);
           if (key === 'cafe') { location.hash = '#/games/mess-hall-rush'; return; }
           if (key === 'my-base') { openBase(myId(), { from: sq }); return; }
+          if (key === 'harvest-clearing') { openFeast({ from: sq }); return; }
           const img = ZOOM_PICS[key] || (MAPS[loc.id].find((x) => x[0] === key) || [])[1]; const cube = cubes.find((x) => x.key === key);
           const card = $(`.fz-spot[data-spotkey="${key}"]`, main) || (key === 'staff' ? $('.fz-staff', main)?.cloneNode(true) : key === 'camp' ? $('.fz-head', main)?.cloneNode(true) : PATHS[loc.id]?.[key] ? pathCard(key) : PLACES[key] ? placeCard(key) : null);
           if (!card) return;
-          const el = modal(`<div class="fz-zoom"${img ? ` style="background-image:url(${img}?v=4)"` : ''}></div><div class="fz-pop"></div>`);
+          const el = modal(`<div class="fz-zoom"${img ? ` style="background-image:url(${img}?v=6b0c6791)"` : ''}></div><div class="fz-pop"></div>`);
           $('.fz-pop', el).appendChild(card);
           const zoom = $('.fz-zoom', el);
           if (sq) { const a = sq.getBoundingClientRect(); const b = zoom.getBoundingClientRect();
