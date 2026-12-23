@@ -15,11 +15,18 @@ let gm = null;          // decrypted GM data
 export const status = { mode: 'local', connected: false, error: '' };
 
 export const tableCode = () => code;
-const getRaw = (path) => path.split('/').filter(Boolean).reduce((o, k) => (o == null ? undefined : o[k]), tree);
+const safeKey = k => k !== '__proto__' && k !== 'constructor' && k !== 'prototype';
+const pathParts = path => {
+  if (typeof path !== 'string') return null;
+  const parts = path.split('/').filter(Boolean);
+  return parts.every(safeKey) ? parts : null;
+};
+const own = (obj, key) => obj != null && Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : undefined;
+const getRaw = (path) => pathParts(path)?.reduce(own, tree);
 // the whole party never includes nameless leftovers (see ghostWrite below), so no page shows a blank character
 export const get = (path) => {
   const v = getRaw(path);
-  if (path.replace(/^\/+|\/+$/g, '') !== 'party' || !v || typeof v !== 'object') return v;
+  if (typeof path !== 'string' || path.replace(/^\/+|\/+$/g, '') !== 'party' || !v || typeof v !== 'object') return v;
   return Object.fromEntries(Object.entries(v).filter(([k, c]) => k !== 'undefined' && c && c.nickname));
 };
 export const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
@@ -29,7 +36,7 @@ function setIn(obj, parts, value) {
   if (!parts.length) return value;
   const [k, ...rest] = parts;
   const base = obj && typeof obj === 'object' ? { ...obj } : {};
-  const v = setIn(base[k], rest, value);
+  const v = setIn(own(base, k), rest, value);
   if (v === null || v === undefined) delete base[k]; else base[k] = v;
   return base;
 }
@@ -82,8 +89,9 @@ function ghostWrite(path, value) {
   return value != null && typeof value === 'object' && !value.nickname;
 }
 export function set(path, value) {
+  const parts = pathParts(path); if (!parts) return;
   if (ghostWrite(path, value)) { console.warn('skipped write to a missing character:', path); return; }
-  tree = setIn(tree, path.split('/').filter(Boolean), value);
+  tree = setIn(tree, parts, value);
   tree.updated = Date.now();
   persist(); emit(); bc?.postMessage({ code, path, value });
   if (status.mode === 'shared') {
@@ -96,18 +104,21 @@ export function set(path, value) {
 const plain = (v) => v && typeof v === 'object' && !Array.isArray(v);
 function diffInto(a, b, pre, out) {
   for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
-    if (plain(a[k]) && plain(b[k])) diffInto(a[k], b[k], pre + k + '/', out);
-    else if (JSON.stringify(a[k] ?? null) !== JSON.stringify(b[k] ?? null)) out[pre + k] = b[k] ?? null;
+    if (!pathParts(k)) continue;
+    const before = own(a, k), after = own(b, k);
+    if (plain(before) && plain(after)) diffInto(before, after, pre + k + '/', out);
+    else if (JSON.stringify(before ?? null) !== JSON.stringify(after ?? null)) out[pre + k] = after ?? null;
   }
   return out;
 }
 export function update(path, fn) {
+  const parts = pathParts(path); if (!parts) return;
   const before = get(path) ?? null;
   const after = fn(structuredClone(before));
   if (!plain(before) || !plain(after)) return set(path, after);
   const diff = diffInto(before, after, '', {});
   if (!Object.keys(diff).length) return;
-  tree = setIn(tree, path.split('/').filter(Boolean), after);
+  tree = setIn(tree, parts, after);
   tree.updated = Date.now();
   persist(); emit(); bc?.postMessage({ code, path, value: after });
   if (status.mode === 'shared') {
@@ -130,8 +141,9 @@ export function pushLimited(path, entry, keep = 60) {
 // Same-browser tabs stay in step.
 const bc = 'BroadcastChannel' in window ? new BroadcastChannel('dc-table') : null;
 if (bc) bc.onmessage = (e) => {
-  if (e.data.code !== code) return;
-  tree = setIn(tree, e.data.path.split('/').filter(Boolean), e.data.value); emit();
+  if (e.data?.code !== code) return;
+  const parts = pathParts(e.data.path); if (!parts) return;
+  tree = setIn(tree, parts, e.data.value); emit();
 };
 
 // Resolves once the shared table's first full copy has arrived: 'empty' (a brand-new table) or 'data'.
@@ -161,8 +173,14 @@ let hiddenAt = 0;
 function connect() {
   remote?.close();
   const es = remote = new EventSource(dbUrl(''));
-  es.addEventListener('put', (e) => applyRemote(JSON.parse(e.data), false));
-  es.addEventListener('patch', (e) => applyRemote(JSON.parse(e.data), true));
+  const receive = (e, patch) => {
+    let payload;
+    try { payload = JSON.parse(e.data, (k, v) => safeKey(k) ? v : undefined); }
+    catch { return; }
+    applyRemote(payload, patch);
+  };
+  es.addEventListener('put', (e) => receive(e, false));
+  es.addEventListener('patch', (e) => receive(e, true));
   es.onopen = () => { status.connected = true; if (!retry.size) status.error = ''; emit(); flushRetries(); };
   es.onerror = () => { status.connected = false; emit(); if (es.readyState === 2 && remote === es) setTimeout(() => remote === es && connect(), 3000); };
 }
@@ -171,16 +189,22 @@ addEventListener('online', revive);
 document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else revive(); });
 
 let firstRemote = true;
-function applyRemote({ path, data }, patch) {
-  const parts = path.split('/').filter(Boolean);
+function applyRemote(payload, patch) {
+  if (!payload || !Object.prototype.hasOwnProperty.call(payload, 'data')) return;
+  const { path, data } = payload;
+  const parts = pathParts(path); if (!parts || (patch && !plain(data))) return;
   if (!parts.length && firstRemote) {
     firstRemote = false;
     loadedRes?.(data == null ? 'empty' : 'data');
     // Empty shared table: upload what this device already has.
     if (data == null && Object.keys(tree).length) { fetch(dbUrl(''), { method: 'PUT', body: JSON.stringify(tree) }); return; }
   }
-  if (patch) for (const [k, v] of Object.entries(data || {})) tree = setIn(tree, [...parts, ...k.split('/')], v);
-  else tree = setIn(tree, parts, data);
+  if (patch) {
+    for (const [k, v] of Object.entries(data)) {
+      const sub = pathParts(k);
+      if (sub?.length) tree = setIn(tree, [...parts, ...sub], v);
+    }
+  } else tree = setIn(tree, parts, data);
   if (!parts.length && tree == null) tree = {};
   persist();
   if (gmKey && (parts[0] === 'gmEnc' || !parts.length)) loadGm().then(emit); else emit();
