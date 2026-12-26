@@ -785,3 +785,32 @@ html[data-theme="winter"] .guildbox .nextrank {background:#f4faffdb;border:1px s
 html[data-theme="winter"] img[src$="headers/wigglytuff_guild.png"] {content:url("../assets/winter/training_gym_native.webp?v=flat-grate");image-rendering:auto}
 html[data-theme="winter"] .tv-home .tv-widget[data-widget="gym"] {--widget-art:url("../assets/winter/training_gym_native.webp?v=flat-grate")!important}
 html[data-theme="winter"] .hero.banner:has(img[src$="headers/wigglytuff_guild.png"]) {max-inline-size:2172px;margin-inline:auto}
+
+/* Native paint guard for the nested Vault hero and full-width scene containers.
+   Keep the scene and its interactive seat overlay together and in proportion. */
+html[data-theme="winter"] #main .hero:has(img[src$="banners/items_treasure.jpg"]),
+html[data-theme="winter"] #main .navtile-head:has(img[src$="banners/chapter_0.jpg"]),
+html[data-theme="winter"] #main .mh-scene {max-inline-size:960px;margin-inline:auto;}
+html[data-theme="winter"] #main .navtile-head:has(img[src$="banners/chapter_0.jpg"]) {width:100%;}
+html[data-theme="winter"] #main .ch-medal[src$="gs/ch10_medal.jpg"] {max-height:359px;object-fit:contain;}
+/* Visible outdoor scene snowfall, separate from the subtle background snowfall.
+   Two tile depths move downwards; the frost remains at the outer frame edges.
+   Clipped to the artwork so all buttons, text and hit targets stay clear. */
+html[data-theme="winter"] #main .hero:has(img:is([src$="banners/guilds.jpg"],[src$="headers/wigglytuff_guild.png"],[src$="banners/home.jpg"],[src$="banners/chapter_0.jpg"],[src$="banners/team_meanies.jpg"],[src$="banners/team_skull.jpg"])) {
+  position:relative;isolation:isolate;overflow:hidden;
+}
+html[data-theme="winter"] #main .hero:has(img:is([src$="banners/guilds.jpg"],[src$="headers/wigglytuff_guild.png"],[src$="banners/home.jpg"],[src$="banners/chapter_0.jpg"],[src$="banners/team_meanies.jpg"],[src$="banners/team_skull.jpg"]))::before {
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22240%22%20viewBox%3D%220%200%20320%20240%22%3E%3Cdefs%3E%3Cg%20id%3D%22f%22%3E%3Cpath%20d%3D%22M0-8V8M-7-4%207%204M-7%204%207-4M0-5-2-7M0-5%202-7M0%205-2%207M0%205%202%207M-4-2-7-1M-4-2-5-5M4%202%207%201M4%202%205%205M-4%202-7%201M-4%202-5%205M4-2%207-1M4-2%205-5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cg%20transform%3D%22translate%2835%2036%29%20rotate%2812%29%20scale%280.38%29%22%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23376e9a%22%20stroke-width%3D%222.2%22%20opacity%3D%22.45%22%2F%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23f9feff%22%20stroke-width%3D%221.35%22%20opacity%3D%22.97%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28154%20122%29%20rotate%2823%29%20scale%280.49%29%22%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23376e9a%22%20stroke-width%3D%222.2%22%20opacity%3D%22.45%22%2F%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23f9feff%22%20stroke-width%3D%221.35%22%20opacity%3D%22.97%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28271%20197%29%20rotate%285%29%20scale%280.34%29%22%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23376e9a%22%20stroke-width%3D%222.2%22%20opacity%3D%22.45%22%2F%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23f9feff%22%20stroke-width%3D%221.35%22%20opacity%3D%22.97%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28231%2048%29%20rotate%2817%29%20scale%280.43%29%22%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23376e9a%22%20stroke-width%3D%222.2%22%20opacity%3D%22.45%22%2F%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23f9feff%22%20stroke-width%3D%221.35%22%20opacity%3D%22.97%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%2889%20217%29%20rotate%280%29%20scale%280.35%29%22%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23376e9a%22%20stroke-width%3D%222.2%22%20opacity%3D%22.45%22%2F%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23f9feff%22%20stroke-width%3D%221.35%22%20opacity%3D%22.97%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22480%22%20height%3D%22360%22%20viewBox%3D%220%200%20480%20360%22%3E%3Cdefs%3E%3Cg%20id%3D%22f%22%3E%3Cpath%20d%3D%22M0-8V8M-7-4%207%204M-7%204%207-4M0-5-2-7M0-5%202-7M0%205-2%207M0%205%202%207M-4-2-7-1M-4-2-5-5M4%202%207%201M4%202%205%205M-4%202-7%201M-4%202-5%205M4-2%207-1M4-2%205-5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cg%20transform%3D%22translate%2847%2095%29%20rotate%2810%29%20scale%280.78%29%22%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23376e9a%22%20stroke-width%3D%222.2%22%20opacity%3D%22.45%22%2F%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23f9feff%22%20stroke-width%3D%221.35%22%20opacity%3D%22.97%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28250%2043%29%20rotate%2821%29%20scale%280.65%29%22%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23376e9a%22%20stroke-width%3D%222.2%22%20opacity%3D%22.45%22%2F%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23f9feff%22%20stroke-width%3D%221.35%22%20opacity%3D%22.97%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28405%20229%29%20rotate%2835%29%20scale%280.9%29%22%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23376e9a%22%20stroke-width%3D%222.2%22%20opacity%3D%22.45%22%2F%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23f9feff%22%20stroke-width%3D%221.35%22%20opacity%3D%22.97%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28165%20310%29%20rotate%280%29%20scale%280.62%29%22%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23376e9a%22%20stroke-width%3D%222.2%22%20opacity%3D%22.45%22%2F%3E%3Cuse%20href%3D%22%23f%22%20stroke%3D%22%23f9feff%22%20stroke-width%3D%221.35%22%20opacity%3D%22.97%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-repeat:repeat;background-size:320px 240px,480px 360px;
+  opacity:.86;animation:winter-hero-snow 16s linear infinite;
+}
+@keyframes winter-hero-snow {
+  0% {background-position:0 0,0 0;}
+  50% {background-position:14px 240px,-11px 540px;}
+  100% {background-position:0 480px,0 1080px;}
+}
+html[data-theme="winter"] body[data-page-hidden] #main .hero::before {animation-play-state:paused!important;}
+@media(prefers-reduced-motion:reduce) {
+ html[data-theme="winter"] #main .hero::before {animation:none!important;}
+}

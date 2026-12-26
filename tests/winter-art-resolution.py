@@ -24,4 +24,9 @@ assert 'content:url("../assets/winter/guilds_native.webp")' in css
 assert 'content:url("../assets/winter/training_gym_native.webp?v=flat-grate")' in css
 assert 'max-inline-size:960px;margin-inline:auto' in css
 assert 'border-image:none;border-radius:11px' in css
+assert 'animation:winter-hero-snow 16s linear infinite' in css
+assert 'pointer-events:none;border-radius:inherit' in css
+assert '0 480px,0 1080px' in css
+assert 'body[data-page-hidden] #main .hero::before {animation-play-state:paused!important;}' in css
+assert '#main .hero::before {animation:none!important;}' in css
 print(f"PASS: {decoded} raster assets decode, {len(blanks)} known unused Bonsly expressions, winter CSS references and native banner sizes.")
