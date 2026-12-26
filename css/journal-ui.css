@@ -452,7 +452,7 @@ html[data-theme="winter"] .tv-home .tv-widget[data-widget="nursery"]{--widget-ar
 /* Painted Winter Wonderland editions. Existing art is still used in all other themes;
    the images, names, hit regions and sprite anchors do not change with the season. */
 html[data-theme="winter"] {
-  --frost-window: url('../assets/winter/window-frost.svg') center/100% 100% no-repeat;
+  --frost-window: url('../assets/winter/window-frost-crystals.webp') center/100% 100% no-repeat;
   --frost-pane: linear-gradient(135deg,#edfaff30,transparent 26%,#d5eff720 66%,#e3f4ff40);
 }
 html[data-theme="winter"] .fzs-cube.pic:not(.locked):not(.base-scene .fzs-cube)::before {
@@ -563,3 +563,38 @@ html[data-theme="winter"] .np-spring::after {
 html[data-theme="winter"] .np-room .np-nests {z-index:2}
 html[data-theme="winter"] body[data-page-hidden] .np-spring *,html[data-theme="winter"] body[data-page-hidden] .np-spring::after {animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){html[data-theme="winter"] .np-spring,html[data-theme="winter"] .np-spring *,html[data-theme="winter"] .np-spring::after {animation:none!important}}
+
+html[data-theme="winter"] img[src$="friendzone/woodland_guild_inside.jpg"] {content:url("../assets/winter/woodland_guild_inside.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="merchant/caravan_table.jpg"] {content:url("../assets/winter/caravan_table.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/how_to_play.jpg"] {content:url("../assets/winter/how_to_play.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/new_character.jpg"] {content:url("../assets/winter/new_character.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/team_meanies.jpg"] {content:url("../assets/winter/team_meanies.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/team_skull.jpg"] {content:url("../assets/winter/team_skull.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/guild_shop.jpg"] {content:url("../assets/winter/guild_shop.webp");image-rendering:auto}
+html[data-theme="winter"] .fzs-cube.pic[style*="woodland_guild_inside.jpg"] {background-image:url("../assets/winter/woodland_guild_inside.webp")!important}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="rules"] {--widget-art:url("../assets/winter/woodland_guild_inside.webp")!important}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="merchant"] {--widget-art:url("../assets/winter/caravan_table.webp")!important}
+/* Actual world map lettering and character illustration remain original;
+   the frosted display frame makes them seasonal without altering identity/geography. */
+html[data-theme="winter"] .worldmap {border:2px solid #bedff0;box-shadow:0 0 0 3px #7aadc9,inset 0 0 12px #d6f3ff}
+html[data-theme="winter"] main .gamecards .gamecard {position:relative;isolation:isolate;overflow:hidden}
+html[data-theme="winter"] main .gamecards .gamecard::before {content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:var(--frost-window),var(--frost-pane)}
+/* Keep the personal base's whole buildable ground area clear: snowy texture
+   below the detailed forest canopy, just as the original trail was laid out. */
+html[data-theme="winter"] .base-scene:not(.in-tent) .fzs-cube.pic {background:var(--nursery-snow-ground) 0 0/144px 100px repeat!important}
+html[data-theme="winter"] .base-scene:not(.in-tent) .fzs-cube.pic::before {
+  display:block;inset:0 0 auto;height:34%;background:url("../assets/nursery/winter_fernshade.webp") center 25%/cover no-repeat;
+  mask-image:linear-gradient(#000 72%,transparent);box-shadow:none;
+}
+
+/* Reference-matched ice crystals: a delicate translucent fern on the glass,
+   with feathered edge coverage instead of a flat white strip or a drawn frame. */
+html[data-theme="winter"] :is(.fzs-cube.pic:not(.locked):not(.base-scene .fzs-cube),.tv-home .tv-widget,.tv-home .tv-chapter-widget,main .gamecards .gamecard)::before,
+html[data-theme="winter"] :is(#main .hero:not(:has(.over)),.navtile-head)::after {
+  opacity:.84;
+  mask-image:linear-gradient(90deg,#000,transparent 24%,transparent 76%,#000),
+             linear-gradient(0deg,#000,transparent 24%,transparent 76%,#000);
+  mask-composite:add;
+  border-radius:inherit;
+}
+html[data-theme="winter"] .fz-room-sheet .fzs-cube.pic:not(.locked)::before {mask-image:none;opacity:.5}
