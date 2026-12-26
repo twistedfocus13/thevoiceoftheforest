@@ -20,7 +20,7 @@ const WB = 'assets/friendzone/woodland_';
 export const MAPS = {
   'woodland-base': [
     ['chapter-5-7-8', WB + 'band_l.jpg', 0, 0, 1.25], ['gravity-falls-guild', WB + 'guild.jpg', 0, 1.25, [2.5,1.25]], ['my-base', WB + 'band_r.jpg', 0, 3.75, 1.25],
-    ['chapter-3-4-9', WB + 'c_tl.jpg', 1.25, 0], ['camp', WB + 'camp.jpg', 1.25, 1, 3, 'Woodland Base'], ['cafe', WB + 'c_tr.jpg', 1.25, 4, 1, '⛺ Shelter Patch-Up'],
+    ['chapter-3-4-9', WB + 'c_tl.jpg', 1.25, 0], ['camp', WB + 'camp.jpg', 1.25, 1, 3, 'Woodland Base'], ['cafe', WB + 'c_tr.jpg', 1.25, 4, 1, 'Shelter Patch-Up'],
     ['fernshade-camp', WB + 'fernshade.jpg', 2.25, 0], ['staff', WB + 'staff.jpg', 2.25, 4],
     ['mossy-hollow', WB + 'mossy.jpg', 3.25, 0], ['miltankshake', WB + 'miltankshack.jpg', 3.25, 4, 1, 'Miltankshack'],
     ['acorn-grove', WB + 'acorn.jpg', 4.25, 0, [1.5,.75]], ['hearthstone-circle', WB + 'hearth.jpg', 4.25, 1.5, [2,.75]], ['watcher-s-grove', WB + 'watcher.jpg', 4.25, 3.5, [1.5,.75]],
@@ -29,7 +29,7 @@ export const MAPS = {
 };
 // Autumn event stays a full-width row under the redesigned map.
 export const FALL_ON = () => [8, 9, 10].includes(new Date().getMonth()) || /[?&]fall=1/.test(location.search);
-if (FALL_ON()) MAPS['woodland-base'].push(['harvest-clearing', 'assets/fall/clearing_sq.png', 5.75, 0, [5, 1.25], '🍂 Harvest Feast']);
+if (FALL_ON()) MAPS['woodland-base'].push(['harvest-clearing', 'assets/fall/clearing_sq.png', 5.75, 0, [5, 1.25], 'Harvest Feast']);
 // her ask 11-01: 'my-base' (the forest square right of the Guild) is each player's own base from Beginner rank (mybase.js)
 // a square that zooms in to a different picture than the one on the map
 export const ZOOM_PICS = { 'gravity-falls-guild': WB + 'guild_inside.jpg' };
@@ -172,7 +172,7 @@ export async function mountFzScene(box, cubes, mapId = '', solo = '') {
   }
   if(!active()) return;
   box.classList.remove('loading'); box.removeAttribute('aria-busy');
-  box.innerHTML = `<div class="fzs-strip ${map ? 'fzs-map' : ''}" style="width:${W}px;height:${H}px">${rooms.map((r) => `<div class="fzs-cube ${r.img ? 'pic' : ''} ${r.name ? 'has-info' : ''} ${r.locked ? 'locked' : ''}" data-key="${esc(r.key || '')}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;${r.img ? `background-image:url(${r.img}?v=6b0c6791)` : ''}">${r.locked ? '<span class="fzs-lock">🔒</span>' : ''}${r.name ? `<span class="fzs-cube-nm${!/\s/.test(r.name) && r.name.length > 9 ? ' nm-long' : ''}">${r.locked ? '🔒 ' : ''}${esc(r.name)}</span>` : ''}</div>`).join('')}</div>`;
+  box.innerHTML = `<div class="fzs-strip ${map ? 'fzs-map' : ''}" style="width:${W}px;height:${H}px">${rooms.map((r) => `<div class="fzs-cube ${r.img ? 'pic' : ''} ${r.name ? 'has-info' : ''} ${r.locked ? 'locked' : ''}" data-key="${esc(r.key || '')}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;${r.img ? `background-image:url(${r.img}?v=6b0c6791)` : ''}">${r.locked ? '<span class="fzs-lock" role="img" aria-label="Locked"><svg viewBox="0 0 32 38" aria-hidden="true"><path d="M6 15V11a10 10 0 0 1 20 0v4" fill="none" stroke="#e7ce90" stroke-width="4"/><rect x="2" y="14" width="28" height="22" rx="5" fill="#ad8050" stroke="#e7ce90" stroke-width="1.5"/><path d="M16 21a4 4 0 0 0-2 7v4h4v-4a4 4 0 0 0-2-7" fill="#483321"/></svg></span>' : ''}${r.name ? `<span class="fzs-cube-nm${!/\s/.test(r.name) && r.name.length > 9 ? ' nm-long' : ''}">${esc(r.name)}</span>` : ''}</div>`).join('')}</div>`;
   box.classList.add('ready', solo ? 'solo' : map ? 'map' : 'row'); box.style.setProperty('--fzh', H + 14 + 'px');
   const strip = box.firstChild;
   // If surrounding cards or the viewport change while sprites are loading, re-fit
