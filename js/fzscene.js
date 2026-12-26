@@ -197,6 +197,12 @@ export async function mountFzScene(box, cubes, mapId = '', solo = '') {
       fitObserver.observe(panel || box);
     }
   }
+  // Location dialogs have a square scene that can resize independently of the
+  // viewport. Keep sprite anchors/hit targets coherent if the screen rotates.
+  if (solo && box.closest('.fz-room-sheet')) {
+    const fit=()=>{if(strip.isConnected){const z=Math.min(box.clientWidth/W,box.clientHeight/H);if(z>0)strip.style.zoom=String(z);}};
+    fit();if(typeof ResizeObserver==='function'){fitObserver=new ResizeObserver(fit);fitObserver.observe(box);}
+  }
   // her ask 11-01: the Friend Zone and bases follow the weather and the time of day, like the nursery
   skyFx(strip);
   // Foreground copy of the artist's existing canopy roof. Only actors whose

@@ -168,6 +168,23 @@ const listOf = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.
 const moveKey = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 let fzAreas = [];   // the camp's areas and who is in each, from the last time the map was drawn (for the move picker)
 const areaName = (loc, c) => (MAPS[loc.id]?.find((x) => x[0] === c.key)?.[5]) || PLACES[c.key]?.[0] || c.name || spots(loc).find((x) => x.key === c.key)?.name.replace(/^[^\w]*\d*\.?\s*/, '') || (c.key === 'staff' ? 'Camp staff' : c.key);
+// Keep all location details on discrete, readable pages. Multicolumn flow
+// preserves the original card DOM and event handlers, including recruit buttons.
+function bindRoomPager(sheet, card) {
+  const viewport=sheet.querySelector('.fz-info-viewport'),nav=sheet.querySelector('.fz-info-nav');
+  const prev=nav.querySelector('[data-prev]'),next=nav.querySelector('[data-next]'),status=nav.querySelector('[data-pages]');
+  let page=0,total=1,stride=1,frame=0;
+  const show=()=>{page=Math.max(0,Math.min(total-1,page));viewport.scrollLeft=page*stride;prev.disabled=page===0;next.disabled=page===total-1;status.textContent=`${page+1} / ${total}`;nav.classList.toggle('single',total<=1);};
+  const measure=()=>{frame=0;if(!sheet.isConnected)return;const width=viewport.clientWidth;if(!width)return;stride=width+12;total=Math.max(1,Math.ceil((viewport.scrollWidth+12)/stride-0.005));show();};
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(measure);};
+  prev.onclick=()=>{page--;show();};next.onclick=()=>{page++;show();};
+  viewport.addEventListener('focusin',e=>{const r=e.target.getBoundingClientRect(),b=viewport.getBoundingClientRect();if(r.left<b.left||r.right>b.right){page=Math.floor((r.left-b.left+viewport.scrollLeft+3)/stride);show();}});
+  const resize=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;resize?.observe(viewport);
+  const mutation=typeof MutationObserver==='function'?new MutationObserver(schedule):null;mutation?.observe(card,{childList:true,subtree:true,characterData:true});
+  window.addEventListener('modalclosed',()=>{resize?.disconnect();mutation?.disconnect();if(frame)cancelAnimationFrame(frame);},{once:true});
+  schedule();
+}
+
 export function renderFriendZone(main, [arg]) {
   const gm = store.gmUnlocked();
   const lockdown = !!store.get('fzlockdown/' + arg) || (!arg && !!store.get('fzlockdown/' + (locations()[0] || {}).id));
@@ -263,11 +280,13 @@ export function renderFriendZone(main, [arg]) {
           const img = ZOOM_PICS[key] || (MAPS[loc.id].find((x) => x[0] === key) || [])[1]; const cube = cubes.find((x) => x.key === key);
           const card = $(`.fz-spot[data-spotkey="${key}"]`, main) || (key === 'staff' ? $('.fz-staff', main)?.cloneNode(true) : key === 'camp' ? $('.fz-head', main)?.cloneNode(true) : PATHS[loc.id]?.[key] ? pathCard(key) : PLACES[key] ? placeCard(key) : null);
           if (!card) return;
-          const el = modal(`<div class="fz-zoom"${img ? ` style="background-image:url(${img}?v=6b0c6791)"` : ''}></div><div class="fz-pop"></div>`);
+          const el = modal(`<header class="fz-room-title"><span>Friend Zone</span><h2>${esc(areaName(loc,{key,name:cube?.name}))}</h2></header><div class="fz-room-layout"><div class="fz-scene-frame"><div class="fz-zoom"${img ? ` style="background-image:url(${img}?v=6b0c6791)"` : ''}></div></div><section class="fz-room-info" aria-label="Location details"><div class="fz-info-viewport"><div class="fz-pop"></div></div><nav class="fz-info-nav" aria-label="Detail pages"><button type="button" class="btn alt sm" data-prev>Previous</button><span data-pages>1 / 1</span><button type="button" class="btn alt sm" data-next>Next</button></nav></section></div>`);
+          el.classList.add('fz-room-sheet');
           $('.fz-pop', el).appendChild(card);
+          bindRoomPager(el,card);
           const zoom = $('.fz-zoom', el);
           if (sq) { const a = sq.getBoundingClientRect(); const b = zoom.getBoundingClientRect();
-            if (b.width) zoom.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' }); }
+            if (b.width && !matchMedia('(prefers-reduced-motion: reduce)').matches) zoom.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' }); }
           if (lockdown) { zoom.dataset.alert = '1'; zoom.classList.add('fz-alert'); }
           if (img) mountFzScene(zoom, [{ key, mons: [], ...cube, max: Math.max(8, cube?.max || 0) }], '', img);
           if (card.classList.contains('fz-spot')) {

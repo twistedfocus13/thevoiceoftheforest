@@ -151,15 +151,15 @@ function sideHTML() {
   const cw = currentWeather(); const w = WEATHERS[cw.key] || {};
   const live = !!store.get('session/live');
   const row = (m, tag) => `<a class="trk tv-trk" href="#/guild">${m.art ? `<img src="${esc(m.art)}" alt="" loading="lazy">` : '<span class="trk-noart"></span>'}<span class="grow"><b>${esc(m.title || '')}</b><span class="small">${esc(m.rank || '')} Rank · ${tag}</span></span></a>`;
-  return `<div class="tv-card now"><div class="tv-clock" id="tvclock">${clock()}</div><div class="tv-sub" id="tvdate">${day()}</div><div class="tv-sub">Session ${esc(store.get('session/n') ?? '—')} · <span class="tv-session-state ${live?'on':''}">${live?'Live':'Not live'}</span></div>${buffsHTML()}</div>
-    <a class="tv-tile tvbar home" style="background:var(--tv1)" href="#/tv"><span class="tv-lb">Home</span></a>
+  return `<div class="tv-card now"><div class="tv-side-kicker">Woodland · field journal</div><div class="tv-clock" id="tvclock">${clock()}</div><div class="tv-sub" id="tvdate">${day()}</div><div class="tv-sub">Session ${esc(store.get('session/n') ?? '—')} · <span class="tv-session-state ${live?'on':''}">${live?'Live':'Not live'}</span></div>${buffsHTML()}</div>
+    <a class="tv-tile tvbar home" href="#/tv"><span class="tv-side-kicker">Return to camp</span><span class="tv-lb">Home</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 16 12 9 19"/></svg></a>
     ${sideActionsHTML().replace('📋 Chores','Chores').replace('👥 Friends','Friends').replace('📬 Mail','Mail').replace('📪 Mail','Mail')}
     <button type="button" class="wxcard fortune tv-wx" id="tvwx">${wxFxHTML(cw.key)}<div class="ft-top">✦ What’s the Weather? ✦</div>
       <div class="ft-orb" aria-hidden="true">${wxIconHTML(cw.key)}</div><div class="ft-name">${esc(w.name || '')}</div>
       <div class="ft-say">Today’s sky roll: ${esc(cw.daily?.roll ?? '—')}</div></button>
-    <div class="card coffers tv-coffers"><span class="pix">Guild coffers</span><br><b class="pix">${num(g.coffers).toLocaleString()} Poké</b></div>
+    <div class="card coffers tv-coffers"><span class="tv-side-kicker">Shared guild treasury</span><b class="tv-coffer-value">${num(g.coffers).toLocaleString()} <small>Poké</small></b></div>
     <div class="tv-chatter">${chatterLatestHTML(3) || '<div class="card gboard"><h3>Around the Guild</h3><p class="small muted">All quiet for now.</p></div>'}</div>
-    <div class="tracker tv-tracker"><h2>Missions</h2>
+    <div class="tracker tv-tracker"><span class="tv-side-kicker">Quest board</span><h2>Missions</h2>
       <div class="trk-tally"><span class="trk-by tv-chip">Available: <b>${open.length}</b></span><span class="trk-by tv-chip">In progress: <b>${taken.length}</b></span>${['woodland', 'vanguard'].map((k) => `<span class="trk-by by-${k}">${k === 'vanguard' ? 'Vanguard' : 'Woodland'} done: <b>${done.filter((m) => missionBy(m) === k).length}</b></span>`).join('')}</div>
       ${[...taken.map((m) => row(m, 'in progress')), ...open.map((m) => row(m, 'available'))].slice(0, 6).join('') || '<p class="small muted">No missions on the board.</p>'}
       ${open.length + taken.length > 6 ? `<p class="small muted">and ${open.length + taken.length - 6} more on the Guild page</p>` : ''}</div>`;

@@ -249,3 +249,72 @@ body[data-page-hidden] .tv-widget::before,body[data-page-hidden] .tv-widget-art 
 .tv-widget-art .tv-buddy{background:transparent;border:none;box-shadow:none;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 3px #2c251ab0);}
 .tv-widget-art .tv-book-art{width:42px;max-width:100%;height:32px;filter:drop-shadow(0 3px 4px #2c251ab0);}
 .tv-widget-art:empty{display:none!important;}
+
+/* The side rail is a compact illustrated field journal, in the same palette
+   as the main dashboard, with the weather's original animation and live data. */
+#tvside {background:linear-gradient(165deg,#213a30,#292e27 50%,#322b21);border-left:1px solid #a98a57;color:#fff6e3;padding:8px;gap:8px;scrollbar-width:thin;scrollbar-color:#b6975f #26372c;}
+#tvside>* {flex-shrink:0;min-width:0;box-sizing:border-box;}
+#tvside .tv-card.now,#tvside .home,#tvside .tv-coffers,#tvside .tv-chatter .gboard,#tvside .tv-tracker {position:relative;isolation:isolate;overflow:hidden;border:1px solid #cba56b95;border-radius:12px;color:#fff8e6;background:linear-gradient(150deg,#5c5136,#302e24);box-shadow:0 3px 8px #101c1750;}
+#tvside .tv-card.now {background-image:linear-gradient(100deg,#162c28eb,#293b2bc9),url('../assets/friendzone/woodland_trail.jpg');background-size:cover;background-position:center;padding:10px 12px;}
+.tv-side-kicker {display:block;color:#f1d399;letter-spacing:.085em;text-transform:uppercase;font:700 10px/1.2 var(--sans);}
+#tvside .tv-clock {font:600 clamp(31px,3.1vw,54px)/1.04 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.045em;margin:5px 0;color:#fff3d9;text-shadow:0 2px 5px #182a20;}
+#tvside .tv-sub {font:500 clamp(12px,.95vw,15px)/1.3 var(--sans);color:#f3e9d4;}
+#tvside .tv-buffs{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:8px;}
+#tvside .tv-buff{white-space:normal;overflow-wrap:anywhere;border-radius:6px;min-height:29px;line-height:1.1;background:rgba(218,176,91,.18);border:1px solid #a88a4e;color:#fae1a3;font:600 12px/1.18 var(--sans);padding:5px;}
+#tvside .home {display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:center;align-items:center;gap:3px 8px;text-align:left;padding:9px 12px;min-height:54px; background-image:linear-gradient(90deg,#1c322dec,#20392c86),url('../assets/friendzone/woodland_guild.jpg');background-size:cover;background-position:center;}
+#tvside .home .tv-lb {grid-column:1;font:700 19px/1.1 var(--sans);}
+#tvside .home svg {grid-column:2;grid-row:1/3;width:21px;height:21px;stroke:#ffe2a7;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+#tvside .tv-sideacts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+#tvside .tv-sact{min-width:0;min-height:52px;padding:6px 3px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;align-content:center;white-space:normal;font:700 13px var(--sans);background:linear-gradient(145deg,#4d5540,#2c3b32);border:1px solid #bd9f6a;border-radius:8px;color:#fff5db;box-shadow:inset 0 1px 0 #f9ddb035;}
+#tvside .tv-sact.due {background:linear-gradient(145deg,#766044,#494b33);}
+#tvside .tv-sact .hb-count {margin:0;background:#d3a950;color:#382b1c;box-shadow:0 0 7px #ffe39e80;font-size:11px;}
+#tvside .tv-sact:hover,#tvside .tv-sact:focus-visible,#tvside .home:focus-visible,#tvside .tv-buff:focus-visible{outline:2px solid #f6dda3;outline-offset:-3px;filter:brightness(1.13);}
+#tvside .wxcard.fortune{border:1px solid #cba56baf;border-radius:12px;box-shadow:0 3px 8px #151d1866,inset 0 0 0 1px #eed3a13d;min-height:0;padding:9px 8px;}
+#tvside .ft-top{font-size:clamp(10px,.85vw,13px);letter-spacing:.07em;}
+#tvside .ft-orb{width:54px;height:54px;margin:7px auto 3px;}
+#tvside .ft-name{font-size:17px;} #tvside .ft-say{font-size:13px;}
+#tvside .tv-coffers{padding:10px 12px;text-align:left;background-image:linear-gradient(90deg,#312b1cef,#4e3c24a8),url('../assets/banners/items_treasure.jpg');background-size:cover;background-position:center;}
+.tv-coffer-value{display:block;margin-top:3px;font:800 26px/1.1 var(--sans);font-variant-numeric:tabular-nums;color:#ffe0a0;text-shadow:0 2px 4px #392c18;overflow-wrap:anywhere;}
+.tv-coffer-value small{font-size:13px;font-weight:600;}
+#tvside .tv-chatter .gboard,#tvside .tv-tracker{background:linear-gradient(145deg,#3e4c39,#2b3a30);padding:9px 10px;}
+#tvside .tv-chatter h3,#tvside .tv-tracker h2 {color:#ffe4ae;font:700 16px/1.2 var(--sans);text-shadow:none;margin:2px 0 5px;}
+#tvside .tv-chatter p,#tvside .tv-tracker p,#tvside .tv-tracker .small,#tvside .tv-chatter .small,#tvside .tv-chatter .muted{color:#f3e8cf;font-size:12px;}
+#tvside .trk-tally{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+#tvside .trk-by,#tvside .trk-by.tv-chip{color:#f9edcc;background:#162a22a8;border:1px solid #ab936298;font-size:10px;padding:4px 5px;border-radius:5px;white-space:normal;overflow-wrap:anywhere;}
+#tvside .trk-by.by-woodland{border-color:#8eb66c;}#tvside .trk-by.by-vanguard{border-color:#89a8cb;}
+#tvside .tv-trk{background:#17282091;color:#fff2d6!important;border:1px solid #c4af7f48;border-radius:6px;min-width:0;}
+#tvside .tv-trk .grow {min-width:0;overflow-wrap:anywhere;}
+#tvsidetab{background:#3c5543;color:#fff0c9;border:1px solid #c8a76c;border-radius:8px 0 0 8px;box-shadow:0 4px 12px #17251e66;}
+@media(max-width:1000px){body[data-tv] #tvside{background:linear-gradient(165deg,#213a30,#292e27 50%,#322b21);}}
+@media(max-width:380px){#tvside .tv-sact{font-size:12px;}#tvside .tv-sideacts .tv-mail{grid-column:auto;}}
+
+/* Screen-fitted Friend Zone room viewer: landscape puts the whole painting
+   beside readable details; portrait stacks them, with discrete detail pages. */
+.sheet-bg:has(.fz-room-sheet){align-items:center;padding:8px;box-sizing:border-box;}
+.sheet.fz-room-sheet {width:min(98vw,1220px);height:min(96dvh,850px);max-height:min(96dvh,850px);max-width:1220px;box-sizing:border-box;padding:10px 12px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);gap:8px;overflow:hidden;border:2px solid #b69b61;border-radius:14px;background:linear-gradient(145deg,#f9eed5,#e6d6ae);}
+.fz-room-sheet>.x{grid-column:2;grid-row:1;float:none;align-self:center;z-index:2;min-height:38px;}
+.fz-room-title{grid-column:1;grid-row:1;min-width:0;overflow-wrap:anywhere;}
+.fz-room-title span{font:700 10px/1.1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:#77613d;}
+.fz-room-title h2{font:700 clamp(17px,2.4vw,26px)/1.1 var(--sans);margin:2px 0;color:#3d3f29;}
+.fz-room-layout{grid-column:1/-1;grid-row:2;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;}
+.fz-scene-frame{container-type:size;min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden;border-radius:11px;background:#344c37;box-shadow:inset 0 0 15px #102a1e66;}
+.fz-room-sheet .fz-zoom {width:min(100cqw,100cqh);height:auto;aspect-ratio:1;box-sizing:border-box;max-width:100%;max-height:100%;margin:0;flex:none;border:2px solid #9d824f;border-radius:9px;background-size:contain;background-repeat:no-repeat;}
+.fz-room-info{min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:9px;background:#fff9e8;border:1px solid #c9b17d;border-radius:10px;}
+.fz-info-viewport{min-width:0;min-height:0;overflow:hidden;scrollbar-width:none;}
+.fz-info-viewport::-webkit-scrollbar{display:none;}
+.fz-room-sheet .fz-pop{width:100%;height:100%;min-height:0;}
+.fz-room-sheet .fz-pop>.card{width:100%;height:100%;display:block;box-sizing:border-box;margin:0;padding:0;border:0;background:none;box-shadow:none;border-radius:0;column-count:1;column-gap:12px;column-fill:auto;overflow:visible;overflow-wrap:anywhere;}
+.fz-room-sheet .fz-pop>.card h3,.fz-room-sheet .fz-pop>.card h2{font:700 18px/1.2 var(--sans);color:#43583a;margin:0 0 8px!important;break-after:avoid;}
+.fz-room-sheet .fz-pop>.card p{line-height:1.35;margin:6px 0;}
+.fz-room-sheet .fz-pop .fz-mons{display:block;line-height:1.6;}
+.fz-room-sheet .fz-pop .pill{display:inline-flex;white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box;margin:3px 3px 3px 0;break-inside:avoid;}
+.fz-room-sheet .fz-pop .fz-room{display:block;break-inside:auto;}
+.fz-room-sheet .fz-pop button,.fz-room-sheet .fz-pop .fz-room-hd{break-inside:avoid;}
+.fz-info-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:7px;align-items:center;color:#6c5b37;font:600 12px var(--sans);}
+.fz-info-nav.single{visibility:hidden;}
+.fz-info-nav .btn{min-height:36px;white-space:normal;}
+@media(max-aspect-ratio:1/1){.fz-room-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.05fr) minmax(0,1fr);gap:8px;}}
+@media(max-height:480px){.sheet.fz-room-sheet{padding:6px 8px 8px;gap:5px;}.fz-room-title span{display:none;}.fz-room-sheet>.x{min-height:30px;}.fz-room-info{padding:6px;gap:3px;}.fz-info-nav .btn{min-height:29px;padding:3px 6px;}.fz-room-sheet .fz-pop>.card p{font-size:13px;}}
+@media(min-aspect-ratio: 1/1) and (min-width:720px){.fz-room-layout{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);}}
+/* Animated weather and actor tags must not give the artwork a scroll extent. */
+.fz-room-sheet .fz-zoom .fzs-strip{overflow:clip;}
