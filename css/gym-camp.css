@@ -162,3 +162,91 @@ body:has(.gym-pixel-layout) footer{padding:8px!important;margin:0!important;line
  #main:has(.gym-pixel-layout)>.hero.gym-entry{width:min(100%,28dvh);max-height:9.3dvh}
  #main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:9.3dvh}
 }
+
+/* Preserve Amy's approved wide challenge board even on zoomed desktops and
+   short landscape displays. Tab pages belong only to narrow/portrait layouts. */
+.gym-drill-compact{display:none}
+@media (min-width:720px) and (orientation:landscape){
+ #main:has(.gym-pixel-layout){max-width:1500px}
+ #main:has(.gym-pixel-layout)>.hero.gym-entry{
+  width:min(100%,100dvh);max-width:100%;max-height:33dvh;
+  margin:5px auto 6px;aspect-ratio:3/1;
+ }
+ #main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{width:100%!important;height:100%!important;max-height:33dvh;object-fit:contain}
+ #main:has(.gym-pixel-layout) .gym-page-tabs{display:none!important}
+ #main .gym-pixel-layout[data-page]{display:grid;grid-template-columns:minmax(0,2.7fr) minmax(205px,1fr);gap:9px}
+ #main .gym-pixel-layout[data-page] .gym-grid{grid-template-columns:repeat(3,minmax(0,1fr));display:grid!important;gap:7px}
+ #main .gym-pixel-layout[data-page] .gym-grid .gym-card{display:flex!important}
+ #main .gym-pixel-layout[data-page] .gym-pixel-rail{display:grid!important;grid-template-columns:minmax(0,1fr);gap:5px}
+ #main .gym-pixel-layout[data-page] :is(.gym-who,.gym-coach,.gym-rail-tabs,[data-gym-panel]){grid-row:auto;grid-column:auto}
+ #main .gym-pixel-layout[data-page] .gym-coach{display:flex}
+ #main .gym-pixel-layout[data-page] .gym-tile-art{height:clamp(60px,10dvh,120px)}
+ #main .gym-pixel-layout[data-page] .gym-card .gym-top b{font-size:16px}
+}
+@media(min-width:720px) and (orientation:landscape) and (max-height:800px){
+ #main:has(.gym-pixel-layout)>.hero.gym-entry{width:min(100%,80dvh);max-height:26.7dvh}
+ #main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:26.7dvh}
+ #main .gym-pixel-layout[data-page] .gym-tile-art{height:clamp(48px,8dvh,78px)}
+ #main .gym-pixel-layout[data-page] .gym-card{padding:4px;gap:3px}
+ #main .gym-pixel-layout[data-page] .gym-top b{font-size:14px}
+ #main .gym-pixel-layout[data-page] .gym-top small{font-size:10px}
+ #main .gym-pixel-layout[data-page] .gym-drill-desc{display:none}
+ #main .gym-pixel-layout[data-page] .gym-drill-compact{display:block;font-size:10px;line-height:1.1}
+ #main .gym-pixel-layout[data-page] .gym-drill-compact summary{cursor:pointer;font-weight:600}
+ #main .gym-pixel-layout[data-page] .gym-card .btn{min-height:23px;padding:3px 5px;font-size:12px}
+ #main .gym-pixel-layout[data-page] .gym-coach img{width:30px;height:30px}
+ #main .gym-pixel-layout[data-page] .gym-coach p{font-size:10px}
+ #main .gym-pixel-layout[data-page] .gym-rail-tabs button{font-size:10px;padding:4px 1px;line-height:1.1;min-height:24px}
+ #main .gym-pixel-layout[data-page] .gym-pixel-rail{gap:4px}
+}
+@media(min-width:720px) and (orientation:landscape) and (max-height:620px){
+ #main:has(.gym-pixel-layout)>.hero.gym-entry{width:min(100%,68dvh);max-height:22.7dvh}
+ #main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:22.7dvh}
+ #main .gym-pixel-layout[data-page]{grid-template-columns:minmax(0,2.8fr) minmax(185px,1fr);gap:5px}
+ #main .gym-pixel-layout[data-page] .gym-grid{gap:4px}
+ #main .gym-pixel-layout[data-page] .gym-card{padding:3px;gap:2px}
+ #main .gym-pixel-layout[data-page] .gym-tile-art{height:clamp(38px,8dvh,55px)}
+ #main .gym-pixel-layout[data-page] .gym-top b{font-size:13px}
+ #main .gym-pixel-layout[data-page] .gym-top small{font-size:9px}
+ #main .gym-pixel-layout[data-page] .gym-card .btn{min-height:20px;padding:2px 4px;font-size:11px}
+ #main .gym-pixel-layout[data-page] .gym-bar i{height:5px}
+ #main .gym-pixel-layout[data-page] .gym-who{font-size:10px;padding:4px}
+ #main .gym-pixel-layout[data-page] .gym-who .small{font-size:10px}
+ #main .gym-pixel-layout[data-page] .gym-coach{padding:3px}
+ #main .gym-pixel-layout[data-page] .gym-coach p{display:none}
+ #main .gym-pixel-layout[data-page] .gym-pals{padding:4px}
+ #main .gym-pixel-layout[data-page] .gym-pal-list{gap:3px}
+ #main .gym-pixel-layout[data-page] .gym-pal-list .gym-pal{padding:3px}
+ #main .gym-pixel-layout[data-page] .gym-pals>p{font-size:9px}
+}
+
+.gym-wordmark,.gym-chrome-toggle{display:none}
+#main:has(.gym-pixel-layout)>.hero.gym-entry{aspect-ratio:3/1;min-height:1px}
+@media(min-width:720px) and (orientation:landscape) and (max-height:1000px){
+ body:has(.gym-pixel-layout[data-chrome="closed"]) > header.top{display:none!important}
+ #main:has(.gym-pixel-layout)>.gym-back-row{display:flex;gap:8px;justify-content:start;align-items:center}
+ #main:has(.gym-pixel-layout) .gym-wordmark{display:block;font:700 18px var(--pix);color:var(--brown);letter-spacing:.4px}
+ #main:has(.gym-pixel-layout) .gym-chrome-toggle{display:inline-flex;margin-left:auto;font-size:11px;min-height:26px;padding:4px 7px}
+ #main:has(.gym-pixel-layout)>.gym-back-row .btn{min-height:26px;padding:4px 8px}
+ #main:has(.gym-pixel-layout)>.hero.gym-entry{width:min(100%,120dvh);max-height:40dvh}
+ #main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:40dvh}
+}
+@media(min-width:720px) and (orientation:landscape) and (max-height:800px){
+ #main:has(.gym-pixel-layout)>.hero.gym-entry{width:min(100%,112dvh);max-height:37.3dvh}
+ #main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:37.3dvh}
+}
+@media(min-width:720px) and (orientation:landscape) and (max-height:620px){
+ #main:has(.gym-pixel-layout)>.hero.gym-entry{width:min(100%,78dvh);max-height:26dvh;margin:3px auto 3px}
+ #main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:26dvh}
+ #main:has(.gym-pixel-layout)>.gym-back-row .btn{min-height:20px;padding:2px 5px;font-size:11px}
+ #main:has(.gym-pixel-layout) .gym-wordmark{font-size:15px}
+ #main:has(.gym-pixel-layout)>.section-title h2{font-size:17px;margin:2px 0}
+ #main:has(.gym-pixel-layout)>.section-title .small{font-size:10px}
+ #main .gym-pixel-layout[data-page] .gym-pixel-rail .gym-who .gym-character-details{margin-top:2px}
+ #main .gym-pixel-layout[data-page] .gym-pixel-rail .gym-coach{padding:2px}
+ #main .gym-pixel-layout[data-page] .gym-pixel-rail .gym-coach img{width:19px;height:19px}
+ #main .gym-pixel-layout[data-page] .gym-pixel-rail .gym-coach b{font-size:11px}
+ #main .gym-pixel-layout[data-page] .gym-pixel-rail .gym-pals h3{font-size:12px}
+ #main .gym-pixel-layout[data-page] .gym-pixel-rail .gym-pals>p{font-size:9px;line-height:1.1}
+ body:has(.gym-pixel-layout) footer{padding:3px!important;font-size:9px}
+}

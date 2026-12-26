@@ -197,7 +197,7 @@ export const DRILLS_A_DAY = 2;
 const drillsToday = (c) => (c.gym?.day === easternDay(Date.now()) ? Math.max(1, num(c.gym?.n)) : 0);   // older saves have no count: 1
 const trainedToday = (c) => drillsToday(c) >= DRILLS_A_DAY;
 
-let gymPage=0, gymRail='partners', palPage=0;
+let gymPage=0, gymRail='partners', palPage=0, gymChrome=false;
 function pagePals(root,selector,remember=false,size=6){
  const entries=$$(selector,root),list=entries[0]?.parentElement;if(!list||entries.length<=size)return;
  const n=Math.ceil(entries.length/size);let page=remember?Math.min(palPage,n-1):0;
@@ -208,7 +208,7 @@ function pagePals(root,selector,remember=false,size=6){
 export function renderGym(main) {
   const gm = store.gmUnlocked();
   const c = party()[myId()];
-  const head = `<div class="row" style="margin-top:12px"><a class="btn alt sm" href="#/guild">← Guild</a></div>
+  const head = `<div class="row gym-back-row" style="margin-top:12px"><a class="btn alt sm" href="#/guild">← Guild</a><span class="gym-wordmark">Voice of the Forest</span><button type="button" class="btn alt sm gym-chrome-toggle" aria-expanded="${gymChrome}">${gymChrome?'Hide dashboard controls':'Dashboard controls'}</button></div>
     <div class="hero banner gym-entry"><img class="hdr" src="assets/headers/wigglytuff_guild.png" alt="Wigglytuff Guild training gym"></div>
     <div class="section-title"><h2>Training Gym</h2><span class="small muted">two drills a day · a full bar = 1 Training Point</span></div>`;
   if (!c) { main.innerHTML = head + '<div class="card"><p>Pick your character on the Play page first, then come back to train.</p><a class="btn" href="#/join">Choose a character</a></div>'; return; }
@@ -223,12 +223,12 @@ const who = `<div class="card gym-who"><div class="grow"><b class="pix">${esc(c.
   const chatter = gymChat(wx).lines[0];
   main.innerHTML = head + `
     <nav class="gym-page-tabs" aria-label="Gym pages"><button type="button" data-gym-page="0" aria-pressed="${gymPage===0}">Drills 1–2</button><button type="button" data-gym-page="1" aria-pressed="${gymPage===1}">Drills 3–4</button><button type="button" data-gym-page="2" aria-pressed="${gymPage===2}">Drills 5–6</button><button type="button" data-gym-page="3" aria-pressed="${gymPage===3}">Partners & coach</button></nav>
-    <div class="gym-pixel-layout" data-page="${gymPage}">
+    <div class="gym-pixel-layout" data-page="${gymPage}" data-chrome="${gymChrome?'open':'closed'}">
     <div class="gym-grid">${DRILLS.map((d0) => { const d = drillNow(d0, wx);
       const prog = num(c.gym?.bars?.[d.id]); const dice = drillDice(c, d); const tag = d.id === loved ? 'loved' : d.id === hated ? 'hated' : '';
       return `<div class="gym-card ${tag} ${d.indoor ? 'indoor' : ''}"><div class="gym-tile-art"><canvas width="360" height="200" data-gym-scene="${d.id}" data-indoor="${d.indoor?1:0}" aria-label="${esc(d.name)} training camp"></canvas></div><div class="gym-top"><div class="grow"><b>${esc(d.name)}${d.indoor ? ' <span class="gym-in">🏠 indoors</span>' : ''}</b><small>${esc(drillAttr(c, d))} + ${esc(d.skill)} · ${dice} ${dice === 1 ? 'die' : 'dice'}</small></div>
         ${tag ? `<span class="gym-tag">${tag === 'loved' ? '💖 Loves it' : '💢 Hates it'}</span>` : ''}</div>
-        <p class="small gym-drill-desc">${esc(d.text)}${tag === 'loved' ? ' <b>+1 die, +1 progress.</b>' : tag === 'hated' ? ' <b>−1 die, costs 1 Will.</b>' : ''}</p>
+        <p class="small gym-drill-desc">${esc(d.text)}${tag === 'loved' ? ' <b>+1 die, +1 progress.</b>' : tag === 'hated' ? ' <b>−1 die, costs 1 Will.</b>' : ''}</p><details class="gym-drill-compact"><summary>Drill details</summary><p class="small">${esc(d.text)}${tag === 'loved' ? ' <b>+1 die, +1 progress.</b>' : tag === 'hated' ? ' <b>−1 die, costs 1 Will.</b>' : ''}</p></details>
         <div class="gym-bar" title="${prog}/${BAR}">${Array.from({ length: BAR }, (_, i) => `<i class="${i < prog ? 'on' : ''}"></i>`).join('')}<span>${Math.min(prog, BAR)}/${BAR}</span></div>
         <button class="btn block" data-train="${d.id}" ${done && !gm ? 'disabled' : ''}>${done ? (gm ? 'Train again (GM)' : 'Rested') : 'Train'}</button></div>`;
     }).join('')}</div>
@@ -242,10 +242,11 @@ const who = `<div class="card gym-who"><div class="grow"><b class="pix">${esc(c.
     </section><section data-gym-panel="weather" ${gymRail==='weather'?'':'hidden'}>${wxNoteHTML(c, wx)}<div class="gym-bottom">${gymWxHTML(c, wx)}</div></section><section data-gym-panel="chatter" ${gymRail==='chatter'?'':'hidden'}>${gymChatHTML(wx)}</section>
     </aside></div>`;
   const root = $('.gym-pixel-layout', main);
+  const chromeButton=$('.gym-chrome-toggle',main);chromeButton.onclick=()=>{gymChrome=!gymChrome;root.dataset.chrome=gymChrome?'open':'closed';chromeButton.setAttribute('aria-expanded',String(gymChrome));chromeButton.textContent=gymChrome?'Hide dashboard controls':'Dashboard controls'};
   const setPage = (n) => {gymPage=n;root.dataset.page=String(n);$$('[data-gym-page]',main).forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.gymPage===n)))};
   $$('[data-gym-page]', main).forEach(x=>x.onclick=()=>setPage(+x.dataset.gymPage));
   $$('[data-gym-rail]',main).forEach(b=>b.onclick=()=>{gymRail=b.dataset.gymRail;$$('[data-gym-rail]',main).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$$('[data-gym-panel]',main).forEach(x=>x.hidden=x.dataset.gymPanel!==gymRail)});
-  pagePals(main,'[data-pal]',true,4);
+  pagePals(main,'[data-pal]',true,matchMedia('(min-width:720px) and (orientation:landscape) and (max-height:620px)').matches?2:4);
   pagePals(main,'.gym-chat .gc-line',false,2);
   mountGymCards(main,{winter:document.documentElement.dataset.theme==='winter'}).catch(()=>{});
   $$('[data-train]', main).forEach((b) => b.onclick = () => train(c.id, b.dataset.train));
