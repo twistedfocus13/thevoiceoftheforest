@@ -32,17 +32,17 @@ export function showGarment(c) {
 
 function hotbarHTML(c) {
   const bag = Object.values(store.get('bag') || {}).filter((b) => b.owner === c.id || b.owner === 'team');
-  const pins = pinsOf(c).map((n) => { const qty = bag.filter((b) => b.name === n).reduce((s, b) => s + num(b.qty), 0); return `<button class="hb hb-pin hb-btn ${qty ? '' : 'gone'}" data-pinitem="${esc(n)}" title="Use or look up ${esc(n)}">📌 ${esc(n)}${qty > 1 ? ' ×' + qty : ''}</button>`; }).join('');
+  const pins = pinsOf(c).map((n) => { const qty = bag.filter((b) => b.name === n).reduce((s, b) => s + num(b.qty), 0); return `<button class="hb hb-pin hb-btn ${qty ? '' : 'gone'}" data-pinitem="${esc(n)}" title="Use or look up ${esc(n)}"><i class="ji ji-pin" aria-hidden="true"></i>${esc(n)}${qty > 1 ? ' ×' + qty : ''}</button>`; }).join('');
   const due = choresFor(c).filter((x) => x.due).length;
   return `<a class="hb hb-me" href="#/play" title="Open your character sheet"><b>${esc(c.nickname)}</b></a>
-    <button class="hb hb-btn hb-friends" id="hbfriends" title="Friends: who's online, invite them to play">👥 Friends${(() => { const n = friendsOf(c).filter(isOnline).length; return n ? ` <b class="hb-count on">${n}</b>` : ''; })()}</button>
-    <button class="hb hb-btn hb-chores ${due ? 'due' : 'done'}" id="hbchores" title="Today’s chores">📋 Chores ${due ? `<b class="hb-count">${due}</b>` : '✓'} ▾</button>
-    <span class="hb" title="Poké">💰 ${num(c.poke).toLocaleString()}</span>
-    <a class="hb hb-link" href="#/gym" title="Training Points: open the Training Gym">${num(c.tp)} Training Points (TP) 🏋️</a>
-    <span class="hb-pins">${pins || '<button class="hb hb-pin hb-btn muted" id="hbpinadd" title="Quick-pin items from your Bag">📌 Pin items in your Bag ▾</button>'}${pins && pinsOf(c).length < 3 ? '<button class="hb hb-pin hb-btn" id="hbpinadd" title="Quick-pin items from your Bag">📌＋</button>' : ''}</span>
-    <span class="hb hb-right" title="Held item">✋ ${esc(c.held || '—')}</span>
-    <button class="hb hb-btn" id="hbgarb" title="Garment">🎀 ${esc(c.garments || '—')}</button>
-    <button class="hb hb-btn" id="hbmap">🗺️ Map</button>`;
+    <button class="hb hb-btn hb-friends" id="hbfriends" title="Friends: who's online, invite them to play"><i class="ji ji-friends" aria-hidden="true"></i>Friends${(() => { const n = friendsOf(c).filter(isOnline).length; return n ? ` <b class="hb-count on">${n}</b>` : ''; })()}</button>
+    <button class="hb hb-btn hb-chores ${due ? 'due' : 'done'}" id="hbchores" title="Today’s chores"><i class="ji ji-check" aria-hidden="true"></i>Chores ${due ? `<b class="hb-count">${due}</b>` : '✓'} ▾</button>
+    <span class="hb" title="Poké"><i class="ji ji-coin" aria-hidden="true"></i>${num(c.poke).toLocaleString()}</span>
+    <a class="hb hb-link" href="#/gym" title="Training Points: open the Training Gym"><i class="ji ji-training" aria-hidden="true"></i>${num(c.tp)} Training Points (TP)</a>
+    <span class="hb-pins">${pins || '<button class="hb hb-pin hb-btn muted" id="hbpinadd" title="Quick-pin items from your Bag"><i class="ji ji-pin" aria-hidden="true"></i>Pin items in your Bag ▾</button>'}${pins && pinsOf(c).length < 3 ? '<button class="hb hb-pin hb-btn" id="hbpinadd" title="Quick-pin items from your Bag"><i class="ji ji-pin" aria-hidden="true"></i>＋</button>' : ''}</span>
+    <span class="hb hb-right" title="Held item"><i class="ji ji-held" aria-hidden="true"></i>${esc(c.held || '—')}</span>
+    <button class="hb hb-btn" id="hbgarb" title="Garment"><i class="ji ji-band" aria-hidden="true"></i>${esc(c.garments || '—')}</button>
+    <button class="hb hb-btn" id="hbmap"><i class="ji ji-map" aria-hidden="true"></i>Map</button>`;
 }
 
 let lastHTML = '';
@@ -76,7 +76,7 @@ function updateMail(c) {
   const key = c ? String(mail) : '';
   if (key === lastMail && (slot.firstChild || !c)) return;
   lastMail = key;
-  slot.innerHTML = c ? `<button class="hb-mail ${mail ? 'new' : ''}" id="hbmail" title="${mail ? 'New mail! A mission is waiting' : 'Mailbox: today’s mission is done'}" aria-label="Mailbox">${mail ? '📬' : '📪'}</button>` : '';
+  slot.innerHTML = c ? `<button class="hb-mail ${mail ? 'new' : ''}" id="hbmail" title="${mail ? 'New mail! A mission is waiting' : 'Mailbox: today’s mission is done'}" aria-label="Mailbox"><i class="ji ji-mail" aria-hidden="true"></i></button>` : '';
   if (c) $('#hbmail', slot).onclick = openMyMailbox;
 }
 

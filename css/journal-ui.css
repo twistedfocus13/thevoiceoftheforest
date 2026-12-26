@@ -1,0 +1,353 @@
+/* Voice of the Forest | shared field journal design system.
+ * This layer styles the existing shell and reusable controls, not gameplay,
+ * layouts, inventory data, scene composition, or the palette of individual games.
+ * The selected player theme supplies the palette. Woodland matches the TV journal.
+ */
+:root{
+  --journal-deep:var(--brown);
+  --journal-dark:var(--brown2);
+  --journal-light:var(--cream);
+  --journal-paper:var(--paper);
+  --journal-border:color-mix(in srgb,var(--brown2) 38%,var(--line));
+  --journal-foil:var(--gold);
+  --journal-accent:var(--orange-d);
+  --journal-r:13px;
+  --journal-shadow:0 2px 0 color-mix(in srgb,var(--journal-border) 55%,transparent),0 5px 15px color-mix(in srgb,var(--journal-deep) 12%,transparent);
+  --journal-inset:inset 0 1px 0 #ffffff75;
+  --journal-surface:linear-gradient(155deg,var(--journal-paper),color-mix(in srgb,var(--journal-paper) 85%,var(--journal-light)));
+}
+html[data-theme="woodland"],html:not([data-theme]){
+  --journal-deep:#213a30;
+  --journal-dark:#3a5240;
+  --journal-light:#f5eddb;
+  --journal-paper:#fffaf0;
+  --journal-border:#b99a66;
+  --journal-foil:#f2d398;
+  --journal-accent:#365d46;
+}
+/* Shared book cover, sans-serif control labels and embossed metal details. */
+body:not([data-tvhome]){background-color:var(--journal-light)}
+html:not([data-theme="winter"]) body:not([data-tvhome]){
+  background-image:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--journal-paper) 82%,transparent),transparent 70%);
+  background-attachment:fixed;
+}
+html:not([data-theme="winter"]) .top{
+  background:linear-gradient(110deg,var(--journal-deep),var(--journal-dark) 50%,var(--journal-deep));
+  box-shadow:0 2px 0 var(--journal-border),0 7px 20px #231e1830;
+}
+.top .brand{color:var(--journal-foil);text-shadow:0 2px 1px #141d1780}
+.top .brand .orn{color:var(--journal-foil)}
+.top .chip-status:not(.live):not(.chip-wx){background:color-mix(in srgb,var(--journal-dark) 75%,#000);border:1px solid color-mix(in srgb,var(--journal-foil) 36%,transparent)}
+.top .hotbar{background:color-mix(in srgb,var(--journal-deep) 79%,#151a16);box-shadow:inset 0 1px 0 #ffffff16}
+.top .hotbar .hb:not(.due):not(.done):not(.hb-pin):not(.hb-me){background:#ffffff0b;border-color:#ffffff30}
+.top .hotbar .hb-me{background:var(--journal-accent);border-color:var(--journal-foil)}
+.top .tabs a{
+  font:700 clamp(12px,1.2vw,15px)/1.2 var(--sans);
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  border-radius:8px 8px 0 0;min-width:0;white-space:nowrap;color:var(--cream2);
+}
+.top .tabs a.on{
+  background:color-mix(in srgb,var(--journal-foil) 11%,var(--journal-deep));
+  color:var(--journal-foil);border-top-color:var(--journal-foil);
+  box-shadow:inset 0 -2px 0 var(--journal-foil),inset 0 0 18px #fff0bd12;
+}
+.top .tabs a:hover,.top .tabs a:focus-visible{color:var(--journal-foil);transform:none}
+.top .tabs a::before{
+  content:"";display:inline-block;width:17px;height:17px;flex:0 0 17px;
+  background:currentColor;mask:var(--journal-icon) center/contain no-repeat;
+}
+.tabs a[href="#/play"]{--journal-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h13a1 1 0 0 1 1 1v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm1 2v10h11V5H6Zm0 12v1h11v-1H6Z'/%3E%3Cpath d='m10 6 1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L7 8.3 9 8z'/%3E%3C/svg%3E")}
+.tabs a[href="#/guild"]{--journal-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 2 9l2 1.5L12 5l8 5.5L22 9 12 2ZM5 11v10h5v-6h4v6h5V11l-7-5-7 5Z'/%3E%3C/svg%3E")}
+.tabs a[href="#/vault"]{--journal-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 4h18v6H3V4Zm0 8h7v2h4v-2h7v8H3v-8Zm8-4v5h2V8h-2Z'/%3E%3C/svg%3E")}
+.tabs a[href="#/games"]{--journal-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM7 6a1.6 1.6 0 1 0 0 3.2A1.6 1.6 0 0 0 7 6Zm5 4.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Zm5 4.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z'/%3E%3C/svg%3E")}
+.tabs a[href="#/rules"]{--journal-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 4c4-1 7 0 9 2v15c-2-2-5-3-9-2V4Zm20 0c-4-1-7 0-9 2v15c2-2 5-3 9-2V4Z'/%3E%3C/svg%3E")}
+.tabs a[href="#/gm"]{--journal-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 3 5v7c0 5 4 8 9 10 5-2 9-5 9-10V5l-9-3Zm0 4 5 2v4c0 3-2 5-5 7-3-2-5-4-5-7V8l5-2Z'/%3E%3C/svg%3E")}
+@media(max-width:480px){.top .tabs a{gap:0}.top .tabs a::before{display:none}}
+/* Surface family: one paper edge, small shadow, consistent corner treatment.
+ * Existing status, rarity and game-specific backgrounds still win via their
+ * more-specific original selectors. Do not touch the no-scroll room geometry.
+ */
+main .card:not(.mb,.mission,.gboard,.guildbox,.emblem,.fz-head,.fz-alert-banner,.wxcard,.session,.coffers,.ft-card,.gm-sec),
+.sheet .card:not(.mb,.mission,.gboard,.guildbox,.emblem,.fz-head,.fz-alert-banner,.wxcard,.session,.coffers,.ft-card){
+  border-radius:var(--journal-r);border-color:var(--journal-border);box-shadow:var(--journal-shadow),var(--journal-inset);
+}
+main .card:not([class*=" "]){background:var(--journal-surface)}
+main .card.mission{border-radius:var(--journal-r);box-shadow:var(--journal-shadow)}
+main .mv-act .pane-body,main .stat-panel,main .navtile,main .shop-short,main .linkcard,main .fz-spot{
+  border-radius:var(--journal-r);border-color:var(--journal-border);box-shadow:var(--journal-shadow);
+}
+main .mv-act .pane-body{background-color:var(--journal-paper)}
+main .card h2,main .card h3,main .section-title h2,main .section-title h3{overflow-wrap:anywhere}
+main>.section-title,main .guild-content>.section-title,main .guild-main>.section-title{
+  border-bottom:1px solid var(--journal-border);padding:5px 0 7px;
+}
+main .section-title{flex-wrap:wrap;align-items:center}
+main .section-title h2,main .section-title h3{font-family:var(--pix);font-weight:700;color:var(--journal-deep)}
+main>h1,main>.row>h1{color:var(--journal-deep);text-shadow:0 1px 0 #ffffff70}
+main .card .char-name{color:var(--journal-deep)}
+/* Preserve pixel-art portraits and all photos; frame existing painted banners. */
+main .hero:not(:has(.over)){margin:0 0 15px;border:1px solid var(--journal-border);border-radius:var(--journal-r);box-shadow:var(--journal-shadow);overflow:hidden}
+main .hero:not(:has(.over)) img.hdr{image-rendering:auto;}
+main .navtile-head span{
+  background:linear-gradient(transparent,color-mix(in srgb,var(--journal-deep) 95%,transparent));
+  font:700 17px/1.25 var(--sans);color:#fff9e8;letter-spacing:.01em;
+}
+main .navtile-kids a,main .toc a,main .linkcard,main .shop-short{
+  color:var(--journal-deep);border-color:var(--journal-border);background-color:var(--journal-paper);
+}
+main .toc a{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font:650 14px/1.35 var(--sans);min-height:42px;box-shadow:var(--journal-inset);
+  overflow-wrap:anywhere;
+}
+main .toc a::after{content:"›";flex:none;color:var(--journal-accent);font-size:19px;font-weight:700}
+main .gamecards .gamecard{
+  border-radius:var(--journal-r);
+  border-color:var(--journal-border);box-shadow:0 3px 0 var(--journal-border),0 6px 16px #231d1630;
+}
+main .gamecards .gamecard.due{border-color:#c6533f;box-shadow:0 0 0 2px #e0453a,0 0 12px #d9413750}
+main .gamecards .gamecard:not(.stars) {
+  background-image:linear-gradient(145deg,color-mix(in srgb,var(--journal-dark) 92%,#55402b),var(--journal-deep));
+}
+/* Accessible action hierarchy: high contrast primary, neutral secondary, green
+ * success / red destructive / navy special retain their meaning. */
+.btn,.linkbtn,.th,.actbtn,.toc a,.shop-short,.navtile-kids a{
+  border-radius:9px;
+}
+.btn,.linkbtn,.th,.actbtn{
+  font-family:var(--sans);
+  font-weight:650;
+}
+.btn{font-size:14px;line-height:1.25;min-width:0}
+.btn.sm{font-size:13px}
+.btn:not(.alt,.bad,.good,.dark),.linkbtn{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--journal-accent) 78%,var(--journal-dark)),var(--journal-accent));
+  color:#fff;border-color:color-mix(in srgb,var(--journal-accent) 80%,#0f2319);
+  box-shadow:0 2px 0 color-mix(in srgb,var(--journal-accent) 70%,#111),inset 0 1px 0 #ffffff30;
+}
+.btn.alt{background:var(--journal-surface);border-color:var(--journal-border);color:var(--journal-deep);box-shadow:0 2px 0 color-mix(in srgb,var(--journal-border) 42%,transparent),var(--journal-inset)}
+.btn.bad,.btn.good,.btn.dark{box-shadow:0 2px 0 color-mix(in srgb,currentColor 15%,#222),inset 0 1px 0 #ffffff25}
+.btn:active,.btn.alt:active{transform:translateY(1px);box-shadow:inset 0 1px 2px #0003}
+.btn[disabled],.btn:disabled{opacity:.5;filter:saturate(.7)}
+.th{background:var(--journal-surface);border-color:var(--journal-border);line-height:1.3;color:var(--journal-deep)}
+.th.sel{border-color:var(--journal-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--journal-accent) 35%,transparent)}
+.actbtn{border-color:var(--journal-border);box-shadow:var(--journal-inset)}
+main input:not([type=checkbox],[type=radio],[type=range]),main select,main textarea,.sheet input:not([type=checkbox],[type=radio],[type=range]),.sheet select,.sheet textarea{
+  border-color:var(--journal-border);border-radius:9px;background-color:var(--journal-paper);box-shadow:inset 0 1px 2px #0000000a;
+}
+main .sbar,.sheet .sbar{border-color:var(--journal-border);box-shadow:var(--journal-shadow)}
+main .sbar input{border:0;box-shadow:none;background:transparent}
+:where(main,.sheet) :is(a,button,input,textarea,select,summary):focus-visible {
+  outline:2px solid var(--journal-accent);outline-offset:2px;
+}
+@media(hover:hover) and (pointer:fine){
+  .btn:not(:disabled):hover,.th:hover,.actbtn:hover,main .shop-short:hover,main .toc a:hover,main .linkcard:hover{
+    filter:brightness(1.045);border-color:var(--journal-accent);
+  }
+}
+/* Dialogs, including Settings, are pages of the same journal. The fortune and
+ * battle scenes have their own intentional dark artwork, so keep that contrast. */
+.sheet:not(.ft-sheet,.fz-room-sheet){
+  background:var(--journal-paper);border-color:var(--journal-border);border-radius:var(--journal-r) var(--journal-r) 0 0;
+  box-shadow:0 14px 55px #171d19a0,inset 0 0 0 1px #ffffff70;
+  scrollbar-color:var(--journal-border) var(--journal-light);scrollbar-width:thin;
+}
+@media(min-width:720px){.sheet:not(.ft-sheet,.fz-room-sheet){border-radius:var(--journal-r);border-width:2px}}
+.sheet:not(.ft-sheet,.fz-room-sheet)>h2:first-of-type{
+  color:var(--journal-deep);border-bottom:1px solid var(--journal-border);
+  padding:0 68px 9px 0;margin-bottom:13px;
+}
+.sheet:not(.ft-sheet,.fz-room-sheet) > .x{font-size:13px;box-shadow:var(--journal-inset)}
+.sheet-bg{background:rgba(14,23,22,.65)}
+.sheet:not(.ft-sheet,.fz-room-sheet) > h3{color:var(--journal-deep)}
+.fz-room-sheet{border-color:var(--journal-border);box-shadow:0 14px 50px #131d19a0}
+.fz-room-sheet .fz-room-pager button{border-color:var(--journal-border)}
+/* GM controls match the journal cover, maintaining all sections and security. */
+main .gm-grid .gm-tab{
+  background:linear-gradient(150deg,var(--journal-dark),var(--journal-deep));
+  color:#fff8e6;border:1px solid var(--journal-border);border-radius:var(--journal-r);
+  box-shadow:var(--journal-shadow),inset 0 1px 0 #fff3;
+}
+main .gm-grid .gm-tab .gm-tt{font:650 14px/1.3 var(--sans)}
+main .gm-grid .gm-tab .gm-fold{color:#fff6de}
+main .gm-grid .gm-sec.open{border:1px solid var(--journal-border);border-radius:var(--journal-r);box-shadow:var(--journal-shadow)}
+main .gm-grid .gm-sec:not(.open){border:0;box-shadow:none}
+main .session:not(.mb){background:linear-gradient(135deg,var(--journal-dark),var(--journal-deep));border:1px solid var(--journal-border);color:#fff9ea}
+main .session:not(.mb) b{color:var(--journal-foil)}
+/* Stronger divider, consistent lists, while keeping all item/skill rarities. */
+main .log li,.sheet .log li{border-bottom-color:color-mix(in srgb,var(--journal-border) 40%,transparent)}
+main .t th,.sheet .t th{background-color:var(--journal-deep);color:#fff9eb}
+main .t td,.sheet .t td{border-color:color-mix(in srgb,var(--journal-border) 40%,transparent)}
+main .bar:not(.mb-bar),.sheet .bar:not(.mb-bar){box-shadow:inset 0 2px 4px #0004}
+@media(prefers-reduced-motion:reduce){
+  .top .tabs a,.btn,.th,.toc a,.shop-short,.actbtn,.navtile-kids a{transition:none!important}
+}
+/* Common, vector icons for the shell and command tiles. Game illustrations,
+ * status symbols, type emblems and player-authored text are not replaced. */
+.ji {width:1.05em;height:1.05em;display:inline-block;vertical-align:-.14em;flex:none;background:currentColor;mask:var(--ji) center/contain no-repeat;}
+.hb .ji,.chip-set .ji{margin-right:4px}
+.hb-mail .ji{width:22px;height:22px;color:var(--journal-foil)}
+#setchip .ji,#setcog .ji{color:var(--journal-foil)}
+#setcog .ji{width:17px;height:17px;margin:0}
+.ji-mail{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' d='M3 5h18v14H3zM3 5l9 8 9-8M3 19l6-6m12 6-6-6'/%3E%3C/svg%3E")}
+.ji-friends{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='7' r='3.5'/%3E%3Ccircle cx='17' cy='9' r='3'/%3E%3Cpath d='M2 20v-3a7 7 0 0 1 14 0v3H2Zm15 0v-4a8 8 0 0 0-1-3c4-1 7 2 7 6v1Z'/%3E%3C/svg%3E")}
+.ji-check{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' d='M5 4h14v17H5zM9 2h6v4H9zM8 12l3 3 5-6'/%3E%3C/svg%3E")}
+.ji-coin{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' d='M10 17V7h4a3 3 0 0 1 0 6h-4'/%3E%3C/svg%3E")}
+.ji-training{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 7h3v10H3zm4-3h3v16H7zm3 6h4v4h-4zm4-6h3v16h-3zm4 3h3v10h-3z'/%3E%3C/svg%3E")}
+.ji-pin{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m14 2 8 8-4 1-4 6-3-3-9 8 8-9-3-3 6-4 1-4Z'/%3E%3C/svg%3E")}
+.ji-held{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' d='m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10'/%3E%3C/svg%3E")}
+.ji-band{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 6 10 10v4L2 18V6Zm20 0-8 4v4l8 4V6Zm-11 4h2v4h-2zM9 15l-3 7 5-2 1-4m3-1 3 7-5-2-1-4'/%3E%3C/svg%3E")}
+.ji-map{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' d='M2 5 8 3l8 3 6-2v15l-6 2-8-3-6 2V5Zm6-2v15m8-12v15'/%3E%3C/svg%3E")}
+.ji-gear{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='3' d='M12 1v5m0 12v5M1 12h5m12 0h5M4 4l4 4m8 8 4 4M4 20l4-4m8-8 4-4'/%3E%3Ccircle cx='12' cy='12' r='6.5' fill='none' stroke='black' stroke-width='3'/%3E%3C/svg%3E")}
+.ji-book{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 4c4-1 7 0 9 2v15c-2-2-5-3-9-2V4Zm20 0c-4-1-7 0-9 2v15c2-2 5-3 9-2V4Z'/%3E%3C/svg%3E")}
+.ji-alert{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m12 2 10 19H2L12 2Zm0 8v4m0 3v.5'/%3E%3C/svg%3E")}
+.ji-battle{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3 2v5l13 13 4-4L7 3 3 2Zm18 0v5l-7 7-4-4 7-7 4-1ZM2 18l5 5m10-21 5 5M4 20l5-5m6 0 5 5'/%3E%3C/svg%3E")}
+.ji-mountain{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m2 20 8-15 5 8 3-5 4 12H2Zm7-12-3 6 4-2 3 2z'/%3E%3C/svg%3E")}
+.ji-weather{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10a5 5 0 0 1 9-3 5 5 0 0 1 1 10H6a3.5 3.5 0 0 1 1-7Z'/%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' d='m8 19-1 3m5-3-1 3m5-3-1 3M3 4l2 2m7-5v3M1 11h3'/%3E%3C/svg%3E")}
+.ji-eye{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+.ji-moon{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 2a10 10 0 1 0 5 15A10 10 0 0 1 17 2Z'/%3E%3C/svg%3E")}
+.ji-pen{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m3 17-1 5 5-1L21 7l-4-4L3 17Zm15-15 2-2 4 4-2 2Z'/%3E%3C/svg%3E")}
+.ji-dice{--ji:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 3a1.6 1.6 0 1 0 0 3.2A1.6 1.6 0 0 0 7 6Zm5 4.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Zm5 4.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2Z'/%3E%3C/svg%3E")}
+main .gm-grid .gm-tab .ji{width:32px;height:32px;color:var(--journal-foil)}
+main .gm-grid .gm-sec.open .gm-tab .ji{width:20px;height:20px}
+main .gamecards .due-ribbon{
+  left:9px;right:9px;top:8px;padding:0;background:none;box-shadow:none;transform:none;
+}
+main .gamecards .due-ribbon::after{
+  width:auto;max-width:100%;font:650 12px/1.25 var(--sans);
+  background:#f2d8b0;color:#6a2b16;border:1px solid #d9aa76;border-radius:7px;padding:6px 8px;
+  letter-spacing:0;box-shadow:0 2px 4px #20181044;
+}
+main .gamecard.due:hover .due-ribbon{opacity:1}
+main .gamecards .gc-text h3{font:750 17px/1.3 var(--sans);color:var(--journal-foil);text-shadow:0 1px 2px #17201b}
+main .gamecards .gc-play{font:700 12px/1.3 var(--sans);background:var(--journal-foil);color:var(--journal-deep);border-radius:7px}
+main .gamecards .gc-text{min-width:0}
+
+/* Android/short landscape: keep the header's side columns inside their
+ * available tracks, including unusually long table names. */
+@media (min-width:760px) and (max-width:860px){
+  .top-in{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .top-in .top-left,.top-in .top-chips{min-width:0;max-width:100%}
+  .top-in #tablechip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .top-in .tjoin{max-width:100%}
+  .top-in .tjoin input{min-width:0;flex:1}
+}
+main .gamecards{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+@media(max-width:365px){main .gamecards .gamecard{gap:8px;padding-inline:10px}main .gamecards .gc-text h3{font-size:15px}}
+
+/* Winter is the seasonal world look on every screen, while theme selection
+ * remains independent per player. Frost and snow are decoration, never hit
+ * regions or gameplay/weather rules. Original art and sprite colors stay intact. */
+html[data-theme="winter"]{
+  --journal-deep:#173752;
+  --journal-dark:#315974;
+  --journal-light:#eaf5fb;
+  --journal-paper:#f9fcff;
+  --journal-border:#8eb9d2;
+  --journal-foil:#d2f4ff;
+  --journal-accent:#245e83;
+  --journal-surface:linear-gradient(145deg,#fbfdff,#eaf6fd);
+  --journal-shadow:0 2px 0 #b1d6e6,0 5px 15px #29547419;
+  --frost-edge:radial-gradient(ellipse at center top,#f5fdfff2 0 29%,#deeffccb 39%,transparent 60%) 0 0/32px 12px repeat-x;
+  --frost-spark:radial-gradient(circle,#ffffffc9 0 1px,transparent 1.7px) 0 0/36px 43px;
+}
+html[data-theme="winter"] #main .hero:not(:has(.over)){position:relative;border-color:#8ab8d0}
+html[data-theme="winter"] #main .hero:not(:has(.over))::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:var(--frost-edge),var(--frost-spark),linear-gradient(180deg,#d9f6ff50,transparent 40%,#c7e9ff22 70%,#eaf7ffba);
+}
+html[data-theme="winter"] #main .hero:not(:has(.over)) img{filter:saturate(.8) contrast(.96)}
+html[data-theme="winter"] :is(.navtile,.shop-short,.gamecard,.guildbox,.fz-spot,.card.mission){
+  border-color:#91bace;box-shadow:0 2px 0 #9cbfd3,0 6px 16px #21465c23;
+}
+html[data-theme="winter"] .card.guildbox{
+  background-image:linear-gradient(145deg,#2b5875a8,#17374ccc),url('../assets/ui/emblem_pattern.png');
+  background-color:#40617a;
+}
+html[data-theme="winter"] .guildbox h3{color:#effaff}
+html[data-theme="winter"] .fzs-cube.pic:not(.locked){
+  border-color:#98c2d7;box-shadow:inset 0 0 0 2px #effbff9c,0 1px 5px #253b4f50;
+}
+html[data-theme="winter"] .fzs-cube.pic:not(.locked)::before{
+  background:var(--frost-edge),var(--frost-spark),linear-gradient(165deg,#e4f8ff7a,transparent 36%,#d6efff16 68%,#e1f6ffc9);
+}
+html[data-theme="winter"] .fzs-cube.pic .fzs-cube-nm{border-color:#7aa6c4;color:#173752;background:#f3fbfff2}
+html[data-theme="winter"] .tv-home .tv-widget,html[data-theme="winter"] .tv-home .tv-chapter-widget{
+  border-color:#a7d5f0;
+  background-image:linear-gradient(180deg,#183951a8 0%,#517f9b48 37%,#102c47dd 100%),var(--widget-art);
+}
+html[data-theme="winter"] .tv-home .tv-widget::before,html[data-theme="winter"] .tv-home .tv-chapter-widget::before{
+  background:var(--frost-edge),var(--frost-spark),radial-gradient(ellipse at 25% 18%,#b6e7ff48,transparent 55%);
+}
+html[data-theme="winter"] .tv-home .tv-widget-value,html[data-theme="winter"] .tv-home .tv-widget-stack .tv-mini,html[data-theme="winter"] .tv-home .tv-widget-patron{
+  color:#e3f9ff;background:#193952d9;border-color:#96bddfaa;
+}
+html[data-theme="winter"] .tv-home :is(.tv-widget .tv-lb,.tv-widget-kicker,.tv-widget-detail,.tv-widget-patron,.tv-widget-stack .tv-mini b){color:#e3f9ff}
+html[data-theme="winter"] .tv-home .tv-tool-widget{background:linear-gradient(140deg,#315e7c,#193b58);border-color:#a7d5f0;color:#eefbff}
+html[data-theme="winter"] .tv-home .tv-fz{box-shadow:0 0 0 1px #b6daed,0 5px 18px #1d4a6740}
+html[data-theme="winter"] .gamecards .gamecard:not(.stars){background-image:linear-gradient(145deg,#3b6480,#173953)}
+html[data-theme="winter"] .gamecards .gc-text h3{color:#daf5ff}
+html[data-theme="winter"] .gamecards .due-ribbon::after{border-color:#a9c9df;background:#dceffc;color:#31536d}
+html[data-theme="winter"] .gamecards .gamecard.due{border-color:#d9b28e;box-shadow:0 0 0 2px #d9b28e,0 4px 14px #183c5733}
+html[data-theme="winter"] .sheet:not(.ft-sheet,.fz-room-sheet){background:linear-gradient(160deg,#f8fcff,#edf7ff)}
+html[data-theme="winter"] .sheet:not(.ft-sheet,.fz-room-sheet)>h2:first-of-type::before{
+  content:"";display:inline-block;width:20px;height:20px;vertical-align:middle;margin-right:5px;background:var(--winter-flake) center/contain no-repeat;
+}
+html[data-theme="winter"] .sheet:not(.ft-sheet,.fz-room-sheet)>h2:first-of-type{color:#204c6b}
+html[data-theme="winter"] .sheet .th.sel{outline:1px solid #91c7e0;outline-offset:1px}
+html[data-theme="winter"] .gm-grid .gm-tab{background:linear-gradient(155deg,#436d88,#1e4565);border-color:#88b0cf}
+@media(prefers-reduced-motion:reduce){html[data-theme="winter"] .tv-home .tv-widget::before,html[data-theme="winter"] .tv-home .tv-chapter-widget::before{animation:none!important}}
+/* Carry the snow into the map's surrounding terrain and room sheets rather
+ * than leaving a summer-green frame around frosted tiles. */
+html[data-theme="winter"] .tv-home .tv-fz{
+  background:linear-gradient(145deg,#e7f8ff,#b8d7e8 50%,#eaf5fa);
+  border:1px solid #a4c7dc;
+}
+html[data-theme="winter"] .fz-scene.ready.map{background-color:#d6ecf8}
+html[data-theme="winter"] .fzs-cube.pic:not(.locked)::before{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 32'%3E%3Cpath d='M0 18Q19 8 36 17T70 22Q88 18 105 11T160 14V32H0Z' fill='%23d0e9f8' opacity='.82'/%3E%3Cpath d='M0 16Q20 7 36 15T72 19Q88 16 105 9T160 12V24Q141 17 114 21T73 26Q36 23 0 29Z' fill='%23f7fdff' opacity='.94'/%3E%3C/svg%3E") center bottom/100% 17% no-repeat,
+    var(--frost-edge),var(--frost-spark),linear-gradient(150deg,#dbf4ff80,transparent 36%,#c9e4fc26 70%,#eefaff66);
+}
+html[data-theme="winter"] .fzs-cube.pic.locked{border-color:#7898ab}
+html[data-theme="winter"] .sheet.fz-room-sheet{background:linear-gradient(145deg,#f7fcff,#dcecf7);border-color:#90b8d1}
+html[data-theme="winter"] .fz-room-sheet .fz-zoom{border-color:#86b0ca;background-color:#e9f5fc}
+html[data-theme="winter"] .fz-room-sheet .fz-room-info{border-color:#9cbfd5;background:linear-gradient(160deg,#f7fcff,#e8f4fb)}
+html[data-theme="winter"] .fz-room-sheet :is(.fz-room-title,.fz-pop>.card h2,.fz-pop>.card h3){color:#234b69}
+html[data-theme="winter"] .fz-room-sheet .fz-room{border-color:#8eb3cc;background:#e0eff8}
+html[data-theme="winter"] .fz-room-sheet .fz-info-nav{border-color:#bad6e8}
+html[data-theme="winter"] #tvside .tv-trk{border-color:#769bb566;background:#16374b;color:#e4f5ff!important}
+/* Fit the journal's six main navigation labels and character controls on
+ * small phones, including the original stat-row minimum-width edge cases. */
+@media(max-width:480px){
+  .top .tabs a{flex:1 1 0;padding-inline:3px;min-width:0;font-size:11px}
+  .wf-tabs .vtab{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  main .mind{grid-template-columns:repeat(2,minmax(0,1fr))}
+  main .mind-tile{min-width:0;padding-inline:7px;gap:5px}
+  main .mind-tile .grow{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:365px){
+  main .mind{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:670px){
+  main .stat-cols.rows .stat-panel{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+  main .stat-cols.rows .stat-h{grid-column:1/-1}
+}
+html[data-theme="winter"] .fz-room-sheet .fz-scene-frame{background:#c2dae8}
+html[data-theme="winter"] .fz-room-sheet .fz-room-title h2,
+html[data-theme="winter"] .fz-room-sheet .fz-room-title span,
+html[data-theme="winter"] .fz-room-sheet .fz-info-nav{color:#234b69}
+/* Snow flecks are scattered rather than a visible regular grid. Keep the
+ * zoomed painting fully visible; the little snowbank belongs to map trim. */
+html[data-theme="winter"]{
+  --frost-spark:radial-gradient(circle,#fffdf9d0 0 .8px,transparent 1.6px) 13px 9px/61px 71px;
+}
+html[data-theme="winter"] .fzs-cube.pic:not(.locked)::before{
+  background-size:100% 10%,32px 12px,61px 71px,100% 100%;
+}
+html[data-theme="winter"] .fz-room-sheet .fzs-cube.pic:not(.locked)::before{
+  background:var(--frost-edge),radial-gradient(circle,#fffdf9b0 0 .7px,transparent 1.6px) 9px 23px/47px 83px,var(--frost-spark),linear-gradient(155deg,#d5edff38,transparent 35%,#e6f8ff12 68%,#e5f4ff66);
+}
+html[data-theme="winter"] .fz-scene.loading{
+  background:linear-gradient(145deg,#416b85,#214761);border-color:#9bc8df;color:#ebfaff;
+}

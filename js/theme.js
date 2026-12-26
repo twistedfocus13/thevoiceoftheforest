@@ -84,7 +84,7 @@ export function applyTheme() {
   window.diceAllowed = store.gmUnlocked() ? null : diceUnlocked();
   { const c = me(); window.cursorAllowed = store.gmUnlocked() ? null : new Set(c && Array.isArray(c.cursors) ? c.cursors : []); refreshCursor(); }
   // her ask 11-07: the theme is saved on the character, so it matches on every browser; this browser's own choice is only the fallback
-  let k = me()?.prefs?.theme || 'woodland'; if (!me()?.prefs?.theme) { try { k = localStorage.getItem(KEY()) || 'woodland'; } catch { /* default */ } }
+  let k = me()?.prefs?.theme || 'winter'; if (!me()?.prefs?.theme) { try { k = localStorage.getItem(KEY()) || 'winter'; } catch { /* default */ } }
   if (!unlocked().includes(k)) k = 'woodland';
   const root = document.documentElement; const vars = THEMES[k].vars || {};
   // Table heartbeats and dice rolls don't change the palette. Avoid rewriting every CSS variable.

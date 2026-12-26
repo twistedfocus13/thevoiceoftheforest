@@ -229,7 +229,7 @@ export async function renderGM(main) {
 // Tap a tile to open that section full width; tap its title bar to fold it back. Open ones are remembered per device.
 const STORY_KINDS = [['overall', 'Overall story'], ['newchar', 'New character'], ['pc', 'PC (player character)'], ['npc', 'NPC'], ['location', 'Location']];
 const storyList = (list) => (list && list.length ? [...list].reverse().map((x) => `<div class="row nowrap" style="padding:6px 0;border-bottom:1px dashed var(--cream3);align-items:flex-start"><div class="grow"><b>${esc((STORY_KINDS.find(([k]) => k === x.kind) || [, 'Update'])[1])}${x.title ? ': ' + esc(x.title) : ''}</b>${x.pub ? ` <span class="pill">🌐 on the website · Chapter ${esc(x.ch)}</span>` : ''}<div class="small">${esc(x.text).replace(/\n/g, '<br>')}</div></div><button class="btn alt sm" data-stdel="${esc(x.id)}" aria-label="Delete this update">✕</button></div>`).join('') : '<p class="small muted">No updates yet.</p>');
-const GM_ICONS = { Story: '📖', Traps: '⚠️', Battle: '⚔️', Recruit: '🤝', Party: '👥', Dungeon: '🏔️', Weather: '🌦️', Loot: '💰', Missions: '📋', Reveal: '👁️', Endsession: '🌙', Notes: '📝', Index: '📚', Editcontent: '✏️', Table: '⚙️', Dicelog: '🎲' };
+const GM_ICONS = { Story: 'book', Traps: 'alert', Battle: 'battle', Recruit: 'friends', Party: 'friends', Dungeon: 'mountain', Weather: 'weather', Loot: 'coin', Missions: 'check', Reveal: 'eye', Endsession: 'moon', Notes: 'pen', Index: 'book', Editcontent: 'pen', Table: 'gear', Dicelog: 'dice' };
 const gmOpen = () => { try { return new Set(JSON.parse(localStorage.getItem('dc.gmopen') || '[]')); } catch { return new Set(); } };
 function tileGM(main) {
   // her ask 10-27: the Index is an always-open search bar at the top, not a folding tile
@@ -245,7 +245,7 @@ function tileGM(main) {
     const key = sec.id.slice(3); const h = sec.querySelector('h2');
     const title = (h?.textContent || key).trim();
     const tab = document.createElement('button'); tab.type = 'button'; tab.className = 'pane-tab gm-tab';
-    tab.innerHTML = `<span class="gm-ic">${GM_ICONS[key] || '📄'}</span><span class="gm-tt">${esc(title)}</span><span class="gm-fold">Fold ▴</span>`;
+    tab.innerHTML = `<span class="gm-ic ji ji-${GM_ICONS[key] || 'book'}" aria-hidden="true"></span><span class="gm-tt">${esc(title)}</span><span class="gm-fold">Fold ▴</span>`;
     sec.prepend(tab); sec.classList.add('gm-sec'); sec.classList.toggle('open', open.has(key));
     tab.onclick = () => {
       const now = gmOpen(); const on = !sec.classList.contains('open');
