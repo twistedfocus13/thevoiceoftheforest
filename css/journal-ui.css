@@ -613,3 +613,66 @@ html[data-theme="winter"] .mc-stage::after {
 }
 html[data-theme="winter"] .mc-stage :is(.mc-mat,.mc-plate){z-index:2}
 html[data-theme="winter"] .hero.banner:has(img[src$="banners/guild_shop_hd.jpg"]){max-inline-size:1448px;margin-inline:auto;}
+
+/* Guild shop: the native painting is a scene panel, not a full-page banner.
+   The existing live supply/treasure nodes, Buy/Sell handlers and chat remain
+   untouched. Scope every rule to the shop page via its unique sell control. */
+#main:has(> .section-title > #shopsell) { --shop-gap:12px; }
+#main:has(> .section-title > #shopsell) > .hero.banner {
+  min-width:0; max-inline-size:100%; width:100%; margin:0;
+  background:var(--journal-paper); align-self:start;
+}
+#main:has(> .section-title > #shopsell) > .hero.banner img.hdr.whole {
+  width:100%; height:auto; aspect-ratio:4 / 3; object-fit:contain;
+  object-position:center; image-rendering:auto; display:block;
+}
+#main:has(> .section-title > #shopsell) > .section-title {
+  margin:5px 0 4px; min-width:0; gap:6px;
+}
+#main:has(> .section-title > #shopsell) > .section-title h2 {
+  font-size:clamp(15px,1.4vw,20px); line-height:1.25;
+}
+#main:has(> .section-title > #shopsell) > .card:has(ul.shop-grid) {min-width:0; margin:0;}
+#main:has(> .section-title > #shopsell) .shop-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,214px),1fr));
+  gap:0 10px; min-width:0; scrollbar-gutter:stable;
+}
+#main:has(> .section-title > #shopsell) .shop-grid li {
+  min-width:0; min-height:40px; padding:5px 2px; gap:5px; align-items:center;
+}
+#main:has(> .section-title > #shopsell) .shop-grid li .grow {
+  min-width:0; overflow-wrap:anywhere; font-family:var(--sans); font-size:13px;
+  line-height:1.25;
+}
+#main:has(> .section-title > #shopsell) .shop-grid li > b {flex:none;white-space:nowrap;font-size:12px;}
+#main:has(> .section-title > #shopsell) .shop-grid li > .btn {flex:none;min-width:41px;padding-inline:7px;min-height:34px;}
+#main:has(> .section-title > #shopsell) .shop-grid .shop-ic {width:24px;height:24px;}
+@media(min-width:760px) {
+  #main:has(> .section-title > #shopsell) {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:var(--shop-gap); row-gap:7px; align-items:start;
+  }
+  #main:has(> .section-title > #shopsell) > .row:first-child { grid-column:1 / -1; grid-row:1; margin-block:0!important;}
+  #main:has(> .section-title > #shopsell) > .pokebar {grid-column:1 / -1;grid-row:2;margin-block:0;}
+  #main:has(> .section-title > #shopsell) > .hero.banner {grid-column:1;grid-row:3 / 7;position:sticky;top:8px;}
+  #main:has(> .section-title > #shopsell) > .hero.banner img.hdr.whole { max-height:clamp(210px,calc(100dvh - 165px),720px); }
+  #main:has(> .section-title > #shopsell) > .section-title:has(#shopsell) {grid-column:2;grid-row:3;}
+  #main:has(> .section-title > #shopsell) > .section-title:has(#shopsell) + .card {grid-column:2;grid-row:4;}
+  #main:has(> .section-title > #shopsell) > .section-title:has(#shopsell) + .card + .section-title {grid-column:2;grid-row:5;}
+  #main:has(> .section-title > #shopsell) > .section-title:has(#shopsell) + .card + .section-title + .card {grid-column:2;grid-row:6;}
+  #main:has(> .section-title > #shopsell) > .section-title:has(+ .shopchat),#main:has(> .section-title > #shopsell) > .shopchat{grid-column:1 / -1;}
+  #main:has(> .section-title > #shopsell) > .section-title:has(#shopsell) + .card .shop-grid {
+    max-height:clamp(108px,calc((100dvh - 255px)*.52),370px)!important;overflow-y:auto;
+  }
+  #main:has(> .section-title > #shopsell) > .section-title:has(#shopsell) + .card + .section-title + .card .shop-grid {
+    max-height:clamp(92px,calc((100dvh - 255px)*.31),225px)!important;overflow-y:auto;
+  }
+}
+@media(max-width:759px) {
+  #main:has(> .section-title > #shopsell) > .hero.banner {max-height:min(26dvh,58vw);display:grid;place-items:center;}
+  #main:has(> .section-title > #shopsell) > .hero.banner img.hdr.whole { max-height:min(26dvh,58vw);height:auto; }
+  #main:has(> .section-title > #shopsell) > .row:first-child{margin-top:0!important;}
+  #main:has(> .section-title > #shopsell) .shop-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,214px),1fr));}
+}
+/* Prices stay legible at a glance, rather than shrinking to pixel-font labels. */
+#main:has(> .section-title > #shopsell) .shop-grid li > b {font-family:var(--sans);font-weight:750;font-size:13px;}
