@@ -351,3 +351,100 @@ html[data-theme="winter"] .fz-room-sheet .fzs-cube.pic:not(.locked)::before{
 html[data-theme="winter"] .fz-scene.loading{
   background:linear-gradient(145deg,#416b85,#214761);border-color:#9bc8df;color:#ebfaff;
 }
+
+/* Fernshade Nursery's own winter habitat. The ground and skyline are a
+ * seasonal cosmetic layer; pets, quilts, sprites, needs, day/night, weather
+ * and care actions are unchanged. Also applies to the group playdate and walks. */
+html[data-theme="winter"]{
+  --nursery-snow-ground:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='100' viewBox='0 0 144 100'%3E%3Crect width='144' height='100' fill='%23e6f3fa'/%3E%3Cpath d='M0 19Q19 10 38 16T72 19Q90 24 112 13T144 14v8Q126 22 112 29T72 29Q40 26 24 31T0 31Z' fill='%23d4e7f3'/%3E%3Cpath d='M0 63Q24 51 51 61T97 64Q120 59 144 69V81Q117 68 100 76T51 74Q20 67 0 78Z' fill='%23d7e9f4'/%3E%3Cpath d='M8 13h9v2H8zm49 27h14v2H57zm49-1h6v2h-6zm-75 44h11v2H31zm81 8h12v2h-12z' fill='%23fafdff'/%3E%3Cpath d='M20 43h4v3h-4zm52 43h3v2h-3zm53-34h4v2h-4z' fill='%23b9d4e6' opacity='.6'/%3E%3C/svg%3E");
+  --nursery-pines:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 80' preserveAspectRatio='none'%3E%3Cpath fill='%23c8e2f0' d='M0 57 15 43 38 46 56 26 80 44 113 14 136 38 159 24 188 45 215 27 240 47V80H0Z'/%3E%3Cg fill='%236d96af'%3E%3Cpath d='M8 9 0 33h5L0 48h5L0 60h20l-8-12h5l-5-15h5L8 9ZM53 21 38 47h8l-13 16h37L58 47h9L53 21ZM104 11 90 38h8L84 55h9L84 65h40l-12-15h9l-13-15h7L104 11ZM155 26l-16 27h8l-11 15h38l-11-15h7l-15-27ZM204 8l-15 28h9l-13 17h10l-10 13h39l-12-15h9l-12-15h8L204 8Z'/%3E%3C/g%3E%3Cg fill='%23f6fcff'%3E%3Cpath d='m8 9-8 24h6l2-6 4 6h5zm45 12L38 47h10l5-8 5 8h9zm51-10L90 38h10l4-9 6 9h5zm51 15-16 27h10l6-8 7 8h8zm49-18-15 28h11l4-8 6 8h7z'/%3E%3Cpath d='M0 67Q21 62 44 67T84 68Q108 62 145 68T192 65Q218 61 240 67V80H0Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+html[data-theme="winter"] :is(.nursery-room,.walk-ground,.walk-map){
+  background-color:#e3f3fb;background-image:var(--nursery-snow-ground);
+  background-size:144px 100px;box-shadow:inset 0 0 24px #527b9c45;
+}
+html[data-theme="winter"] :is(.nursery-room,.walk-scene){
+  isolation:isolate;border:1px solid #89b4ce;border-radius:14px;box-shadow:0 3px 0 #aacbde,0 7px 18px #315b751f;
+}
+html[data-theme="winter"] :is(.nursery-room,.walk-scene) .n-sky{
+  height:43%;background:linear-gradient(180deg,#618dad,#b6dcf0 70%,#e4f4fc);
+  mask:none;-webkit-mask:none;
+}
+html[data-theme="winter"] :is(.nursery-room,.walk-scene) .n-sky::after{
+  content:"";position:absolute;inset:auto 0 -1px;height:64%;background:var(--nursery-pines) 0 100%/auto 100% repeat-x;pointer-events:none;
+}
+html[data-theme="winter"] :is(.nursery-room,.walk-scene).tod-dawn .n-sky{background:linear-gradient(180deg,#8594c0,#efcbd3 65%,#e9f6fc)}
+html[data-theme="winter"] :is(.nursery-room,.walk-scene).tod-dusk .n-sky{background:linear-gradient(180deg,#596f97,#c3a7bd 65%,#e4edf6)}
+html[data-theme="winter"] :is(.nursery-room,.walk-scene).tod-night .n-sky{
+  background:radial-gradient(circle at 80% 22%,#f2f9ff 0 9px,#a1c5eb60 10px,transparent 23px),radial-gradient(1.2px 1.2px at 13% 28%,#fff 90%,transparent),radial-gradient(1.5px 1.5px at 57% 16%,#fff 90%,transparent),linear-gradient(180deg,#1b355e,#496884 75%,#a4bed9);
+}
+html[data-theme="winter"] .nursery-room::before,html[data-theme="winter"] .walk-scene::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(circle,#fff 0 1px,transparent 2px) 13px -70px/61px 83px,radial-gradient(circle,#f8fcffd0 0 .9px,transparent 1.7px) 23px -47px/109px 107px;
+  opacity:.72;animation:nursery-winter-snow 9s linear infinite;
+}
+@keyframes nursery-winter-snow{to{background-position:40px 96px,-4px 167px}}
+html[data-theme="winter"] .nursery-room.tod-night::after{background:linear-gradient(180deg,#172f4f22,#1f456d32)}
+html[data-theme="winter"] .nursery-room.tod-dawn::after{background:linear-gradient(180deg,#f9c3c21c,#ffdfb110)}
+html[data-theme="winter"] .nursery-room.tod-dusk::after{background:linear-gradient(180deg,#c890bb20,#704b7a19)}
+html[data-theme="winter"] .nursery-room .nest-spot:not(.bed-cover) .bed,
+html[data-theme="winter"] .nursery-room .nest{
+  border-radius:45%;background:radial-gradient(ellipse at 50% 83%,#ffdc8066,transparent 62%);
+}
+html[data-theme="winter"] :is(.nursery-room,.walk-scene,.walk-map) :is(.pet-tag,.duo-cap,.walk-sign,.walk-spot){
+  color:#183d59;background:#f2fafff5;border-color:#8eb5cf;box-shadow:0 2px 6px #2b536f25;
+}
+html[data-theme="winter"] .walk-map .walk-spot.on{color:#193e59;background:#d6effe;border-color:#447ba2;box-shadow:0 0 0 3px #acd6e9}
+html[data-theme="winter"] :is(.nursery,.tv-nparty) .n-head{
+  border:1px solid #a6c8de;border-radius:11px;background:var(--journal-surface);padding:8px 10px;
+}
+html[data-theme="winter"] .nursery .n-stats{border:1px solid #bad5e6;border-radius:10px;background:#f5fbff;padding:8px 10px}
+html[data-theme="winter"] .nursery .n-bar{background:#cbdce8;box-shadow:inset 0 1px 2px #23486625}
+html[data-theme="winter"] .nursery .n-bar i{background:linear-gradient(90deg,#347fa1,#92cfe3)}
+html[data-theme="winter"] .nursery .n-bar.low i{background:linear-gradient(90deg,#b74840,#f09683)}
+html[data-theme="winter"] .nursery .n-bond{padding:6px 10px;border-radius:10px;border:1px solid #bad7e9;background:#f2faff}
+html[data-theme="winter"] .nursery .n-wide .n-acts{background:#edf7ff;border:1px solid #9bbfd7;border-radius:12px;padding:8px;margin-top:8px;margin-bottom:8px}
+html[data-theme="winter"] .nursery .n-wide .n-acts .btn{font-size:14px}
+html[data-theme="winter"] .nursery-mini{background-image:var(--nursery-snow-ground);background-size:144px 100px}
+html[data-theme="winter"] .emo-pane.yf,html[data-theme="winter"] .emo-pane{
+  background:#edf8ff;color:#173d56;border-color:#436a86;box-shadow:inset 0 0 0 3px #f7fcff,inset 0 0 0 5px #85b9d3,0 4px 0 #314f6c48;
+}
+html[data-theme="winter"] .emo-pane img{border-color:#436a86;background:#f8fcff}
+html[data-theme="winter"] .walk-text{background:var(--journal-paper);border-color:#9cbfd7;color:#193e59}
+html[data-theme="winter"] body[data-page-hidden] :is(.nursery-room,.walk-scene)::before{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme="winter"] :is(.nursery-room,.walk-scene)::before{animation:none!important}
+}
+@media(max-width:420px){
+  .nursery .n-stat{grid-template-columns:78px minmax(0,1fr) auto;gap:5px}
+  .nursery .n-fun{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nursery .n-fun .btn{white-space:normal;overflow-wrap:anywhere}
+  .nursery .n-acts{grid-template-columns:repeat(auto-fit,minmax(min(100%,83px),1fr))}
+}
+
+/* Hollyhush-inspired illustrated backdrop (original, no copied characters).
+ * The entire snow floor is an open stage for the original pets; cropping at
+ * narrow viewports always holds the center clearing and keeps the floor. */
+html[data-theme="winter"] :is(.nursery-room,.walk-scene){
+  background-image:url('../assets/nursery/winter_fernshade.webp'),var(--nursery-snow-ground);
+  background-position:center bottom,0 0;background-repeat:no-repeat,repeat;
+  background-size:cover,144px 100px;image-rendering:auto;
+}
+html[data-theme="winter"] :is(.nursery-room,.walk-scene) .n-sky,
+html[data-theme="winter"] .walk-scene .walk-ground{visibility:hidden}
+html[data-theme="winter"] .walk-scene{
+  background-size:max(118%,640px) auto,144px 100px;
+  background-position:35% bottom,0 0;
+}
+html[data-theme="winter"] .walk-scene.moving{animation:winter-fernshade-walk 8s ease-in-out infinite alternate}
+@keyframes winter-fernshade-walk{to{background-position:65% bottom,0 0}}
+html[data-theme="winter"] .walk-scene.tod-night::after,html[data-theme="winter"] .walk-scene.tod-dusk::after,html[data-theme="winter"] .walk-scene.tod-dawn::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+}
+html[data-theme="winter"] .walk-scene.tod-night::after{background:#19365b5e}
+html[data-theme="winter"] .walk-scene.tod-dusk::after{background:linear-gradient(180deg,#a16c8640,#704b7a10)}
+html[data-theme="winter"] .walk-scene.tod-dawn::after{background:linear-gradient(180deg,#f9b3ad25,transparent)}
+html[data-theme="winter"] .nursery-mini{background-image:url('../assets/nursery/winter_fernshade.webp');background-size:auto 100%;background-position:center}
+html[data-theme="winter"] body[data-page-hidden] .walk-scene.moving{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){html[data-theme="winter"] .walk-scene.moving{animation:none!important}}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="nursery"]{--widget-art:url('../assets/nursery/winter_fernshade.webp')!important;background-position:48% center}
