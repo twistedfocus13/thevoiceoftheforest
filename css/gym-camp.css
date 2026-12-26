@@ -1,0 +1,164 @@
+/* Gym V2: native painted entrance above an isometric pixel challenge board. */
+#main:has(.gym-pixel-layout){max-width:1510px;padding-top:5px;padding-bottom:18px}
+#main:has(.gym-pixel-layout)>.row:first-child{margin:3px 0!important}
+#main:has(.gym-pixel-layout)>.hero.gym-entry{width:100%;max-width:min(100%,1450px);max-height:35dvh;display:grid;place-items:center;margin:5px auto 6px;background:var(--paper);border-radius:12px}
+#main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{width:auto!important;height:auto!important;max-inline-size:100%;max-height:35dvh;object-fit:contain;aspect-ratio:auto!important}
+#main:has(.gym-pixel-layout)>.section-title{margin:4px 0;gap:8px}
+.gym-pixel-layout{display:grid;grid-template-columns:minmax(0,2.75fr) minmax(250px,1fr);gap:10px;align-items:start}
+.gym-pixel-layout .gym-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.gym-pixel-layout .gym-card{min-width:0;overflow:hidden;border-radius:8px;gap:5px;padding:7px 8px 8px}
+.gym-tile-art{height:clamp(73px,11dvh,125px);position:relative;border:1px solid var(--cream3);border-radius:5px;overflow:hidden;background:#b5d2d9}
+.gym-tile-art canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 69%;image-rendering:pixelated}
+.gym-pixel-layout .gym-top{align-items:flex-start;gap:3px;flex-wrap:wrap}
+.gym-pixel-layout .gym-top .grow{min-width:0;flex:1}
+.gym-pixel-layout .gym-top b{font-size:17px;line-height:1.1;overflow-wrap:anywhere}
+.gym-pixel-layout .gym-top small,.gym-tag{font-size:11px;line-height:1.12}
+.gym-pixel-layout .gym-drill-desc{font-size:11px;line-height:1.25;min-height:26px;margin:0;overflow-wrap:anywhere}
+.gym-pixel-layout .gym-bar{gap:4px}
+.gym-pixel-layout .gym-bar i{height:8px;border-radius:2px}
+.gym-pixel-layout .gym-card .btn{min-height:32px;padding:4px 8px;margin-top:auto}
+.gym-pixel-rail{display:grid;gap:7px;min-width:0}
+.gym-pixel-rail>.card,.gym-pixel-rail [data-gym-panel]>.card{margin:0;padding:8px}
+.gym-pixel-rail .gym-who{gap:5px;display:block}
+.gym-pixel-rail .gym-who .small{line-height:1.2;font-size:11px}
+.gym-pixel-rail .gym-today{padding:5px 6px;margin-top:5px;font-size:12px;border-radius:5px}
+.gym-coach{display:flex;align-items:center;gap:8px;min-width:0}
+.gym-coach img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated;flex:none;border:1px solid var(--cream3);border-radius:4px}
+.gym-coach div{min-width:0}.gym-coach b{font:700 17px var(--pix);line-height:1}.gym-coach p{margin:3px 0 0;font-size:11px;line-height:1.25}
+.gym-rail-tabs,.gym-page-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.gym-page-tabs{display:none;margin:6px 0}
+.gym-rail-tabs button,.gym-page-tabs button,.gym-pal-paging button{font:700 12px var(--sans);border:1px solid var(--cream3);color:var(--brown);background:var(--paper);border-radius:5px;padding:7px 4px;min-width:0;overflow-wrap:anywhere}
+.gym-rail-tabs button[aria-pressed=true],.gym-page-tabs button[aria-pressed=true]{background:var(--brown);color:var(--cream)}
+.gym-rail-tabs button:focus-visible,.gym-page-tabs button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.gym-pixel-rail [data-gym-panel][hidden],.gym-pal-list button[hidden]{display:none!important}
+.gym-pixel-rail .gym-bottom{display:flex;flex-direction:column;gap:8px;margin:0}
+.gym-pixel-rail .gym-wxw{min-height:0;max-height:none}
+.gym-pixel-rail .gym-pal-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.gym-pixel-rail .gym-pal-list .gym-pal{padding:5px;min-width:0}
+.gym-pixel-rail .gym-pal-list .gym-pal b,.gym-pixel-rail .gym-pal-list .gym-pal small{overflow-wrap:anywhere;font-size:11px}
+.gym-pal-paging{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:6px;font:11px var(--sans)}
+.gym-pal-paging button{padding:3px 8px}.gym-pal-paging button:disabled{opacity:.5}
+.sheet.gym-result-sheet{width:min(940px,calc(100% - 16px));max-width:940px;max-height:96dvh;border-radius:10px;padding:9px 12px 14px}
+.gym-result-sheet h2{margin:4px 0 7px;padding-right:60px;font-size:21px}
+.gym-result-camp{position:relative;overflow:hidden;border:2px solid var(--cream3);border-radius:6px;background:#a5c0ca}
+.gym-result-camp canvas{display:block;width:100%;height:auto;max-height:48dvh;object-fit:contain;image-rendering:pixelated}
+.gym-scene-caption{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;background:var(--brown);color:var(--cream);font:700 16px var(--pix)}
+.gym-scene-caption .btn{min-width:0;white-space:nowrap;font:12px var(--sans);padding:4px 6px}
+.gym-result-sheet .gym-dice-summary{margin:7px 0;padding:5px}
+.gym-result-sheet p{margin:5px 0;font-size:13px;line-height:1.25}
+.gym-result-sheet .gym-pal-res{margin:4px 0;padding-left:20px;font-size:12px}
+.gym-result-sheet .win{margin:4px 0}
+html[data-theme="winter"] .gym-pixel-layout :is(.gym-card,.gym-coach,.gym-who,.gym-pals,.gym-spend){background:linear-gradient(145deg,#f8fdff,#e3f0f7);border-color:#9abbcc;box-shadow:inset 0 0 0 2px #f3fafcb0,0 2px 4px #577f9024}
+html[data-theme="winter"] .gym-pixel-layout .gym-card.loved{border:2px solid #c68aa9}
+html[data-theme="winter"] .gym-pixel-layout .gym-card.hated{border:2px solid #b98168}
+html[data-theme="winter"] :is(.gym-rail-tabs,.gym-page-tabs) button[aria-pressed=true],html[data-theme="winter"] .gym-scene-caption{background:#315d76;color:#f0f8fc}
+@media(max-width:900px){
+ #main:has(.gym-pixel-layout)>.hero.gym-entry,#main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:23dvh}
+ .gym-page-tabs{display:grid}.gym-pixel-layout{display:block}.gym-pixel-layout .gym-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .gym-pixel-layout:is([data-page="0"],[data-page="1"]) .gym-pixel-rail,.gym-pixel-layout[data-page="2"] .gym-grid,.gym-pixel-layout[data-page="0"] .gym-card:nth-child(n+5),.gym-pixel-layout[data-page="1"] .gym-card:nth-child(-n+4){display:none}
+ .gym-tile-art{height:clamp(65px,12dvh,105px)}
+ .gym-pixel-layout .gym-top b{font-size:16px}
+ .gym-pixel-layout .gym-drill-desc{font-size:10px}
+ .gym-pixel-layout .gym-card{padding:5px;gap:4px}
+}
+@media(min-width:901px) and (max-height:800px){
+ #main:has(.gym-pixel-layout)>.hero.gym-entry,#main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:23dvh}
+ .gym-tile-art{height:clamp(57px,9dvh,75px)}.gym-pixel-layout .gym-card{gap:3px;padding:5px}.gym-pixel-layout .gym-drill-desc{font-size:10px;line-height:1.1;min-height:20px}
+ .gym-pixel-layout .gym-top b{font-size:15px}.gym-pixel-layout .gym-card .btn{min-height:26px;padding:2px}
+}
+@media(max-height:660px){
+ .gym-result-camp canvas{max-height:34dvh}.gym-result-sheet .gym-dice-summary{margin:3px 0;padding:3px}.gym-result-sheet p{font-size:12px;margin:3px 0}.gym-result-sheet .gym-scene-caption{font-size:14px;padding:3px 5px}
+}
+/* Fit the actual app chrome rather than only the standalone concept. */
+#main:has(.gym-pixel-layout)>.hero.gym-entry,#main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:24dvh}
+#main:has(.gym-pixel-layout)>.section-title{min-height:0;padding:0;margin:3px 0}
+.gym-pixel-layout .gym-card{gap:3px;padding:5px 7px}
+.gym-pixel-layout .gym-top,.gym-pixel-layout .gym-top .grow{line-height:1.05;min-height:0}
+.gym-pixel-layout .gym-top small{display:block;margin-top:2px}
+.gym-pixel-layout .gym-top b{line-height:1.05}
+.gym-pixel-layout .gym-top .gym-in{font-size:10px}
+.gym-pixel-layout .gym-tile-art{height:clamp(57px,8.8dvh,95px)}
+.gym-pixel-layout .gym-drill-desc{min-height:0;line-height:1.12}
+.gym-pixel-layout .gym-bar,.gym-pixel-layout .gym-bar span{line-height:1.05}
+.gym-pixel-layout .gym-card .btn{min-height:26px;line-height:1.05;padding:4px 6px}
+.gym-pixel-rail{gap:4px}.gym-pixel-rail .gym-who .pix{font-size:13px;line-height:1.1}
+.gym-pixel-rail .gym-who,.gym-pixel-rail .gym-who .grow{line-height:1.12}
+.gym-pixel-rail>.card,.gym-pixel-rail [data-gym-panel]>.card{padding:6px}
+.gym-pixel-rail .gym-coach img{width:34px;height:34px}
+.gym-pixel-rail .gym-coach b{font-size:15px}
+.gym-pixel-rail .gym-rail-tabs button{font-size:11px;line-height:1.1;padding:5px 3px;min-height:29px}
+.gym-pixel-rail .gym-pals h3{font-size:15px;line-height:1.05}
+.gym-pixel-rail .gym-pals>p{font-size:11px;margin:3px 0 5px!important;line-height:1.2}
+.gym-pixel-rail .gym-pal-list{gap:4px}
+.gym-pixel-rail .gym-pal-list .gym-pal{padding:4px;line-height:1.1;min-height:0}
+.gym-pixel-rail .gym-pal-list .gym-pal small{font-size:10px}
+.gym-pixel-rail .gym-pal-paging{padding-top:3px;line-height:1.05}
+.gym-pixel-rail .gym-pal-paging button{font-size:10px;padding:3px 5px}
+body:has(.gym-pixel-layout) footer{padding:8px!important;margin:0!important;line-height:1.12;font-size:11px}
+.gym-result-sheet .gym-dice-summary .big{color:var(--brown)!important;text-shadow:none!important}
+@media(max-width:900px){
+ #main:has(.gym-pixel-layout)>.hero.gym-entry,#main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:15dvh}
+ .gym-pixel-layout .gym-tile-art{height:clamp(53px,9dvh,95px)}
+}
+@media(min-width:901px) and (max-height:800px){
+ #main:has(.gym-pixel-layout)>.hero.gym-entry,#main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:17dvh}
+ .gym-pixel-layout .gym-tile-art{height:55px}
+ .gym-pixel-layout .gym-drill-desc{font-size:10px}
+}
+#main:has(.gym-pixel-layout){padding-bottom:6px}
+#main:has(.gym-pixel-layout)>.hero.gym-entry{width:min(100%,72dvh);min-width:0}
+.gym-rail-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gym-chat .gc-line[hidden]{display:none!important}
+.gym-pixel-rail .gym-chat .gc-line{gap:6px;padding:4px}
+.gym-pixel-rail .gym-chat .gc-line p{margin:2px 0;font-size:11px;line-height:1.2}
+.gym-pixel-rail .gym-chat .gc-line b{font-size:12px}
+.gym-pixel-rail .gym-chat .gc-board{margin-top:3px;gap:4px}
+.gym-pixel-rail .gc-roster summary{font:700 12px var(--sans);cursor:pointer}
+.gym-pixel-rail .gym-wxw{padding:8px;min-height:0}
+@media(max-width:900px){#main:has(.gym-pixel-layout)>.hero.gym-entry{width:min(100%,45dvh)}}
+@media(min-width:901px) and (max-height:800px){#main:has(.gym-pixel-layout)>.hero.gym-entry{width:min(100%,51dvh)}}
+.gym-character-details{margin-top:4px}.gym-character-details summary{font-size:11px;line-height:1.2;font-weight:700;cursor:pointer}
+.gym-page-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px), (max-height:760px){
+ .gym-page-tabs{display:grid}
+ .gym-pixel-layout{display:block}
+ .gym-pixel-layout .gym-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .gym-pixel-layout:is([data-page="0"],[data-page="1"],[data-page="2"]) .gym-pixel-rail,.gym-pixel-layout[data-page="3"] .gym-grid{display:none!important}
+ .gym-pixel-layout[data-page="0"] .gym-card:nth-child(n+3),.gym-pixel-layout[data-page="1"] .gym-card:nth-child(-n+2),.gym-pixel-layout[data-page="1"] .gym-card:nth-child(n+5),.gym-pixel-layout[data-page="2"] .gym-card:nth-child(-n+4){display:none!important}
+ .gym-pixel-layout[data-page="1"] .gym-card:nth-child(3),.gym-pixel-layout[data-page="1"] .gym-card:nth-child(4),.gym-pixel-layout[data-page="2"] .gym-card:nth-child(5),.gym-pixel-layout[data-page="2"] .gym-card:nth-child(6){display:flex!important}
+ .gym-pixel-layout[data-page="2"] .gym-grid{display:grid!important}
+ .gym-pixel-layout[data-page="3"] .gym-pixel-rail{display:grid!important}
+ .gym-pixel-layout .gym-tile-art{height:clamp(60px,12dvh,144px)}
+ .gym-pixel-layout .gym-pixel-rail{grid-template-columns:1fr}
+ .gym-page-tabs button{font-size:11px;line-height:1.1;padding:4px 3px}
+ .gym-pixel-layout .gym-pals>p{font-size:11px;line-height:1.15}
+ .gym-pixel-layout .gym-who{padding:5px;line-height:1.1}
+}
+@media(max-height:650px){
+ #main:has(.gym-pixel-layout)>.hero.gym-entry{width:min(100%,36dvh);max-height:12dvh}
+ #main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:12dvh}
+ .gym-pixel-layout .gym-tile-art{height:clamp(40px,9dvh,65px)}
+ .gym-pixel-rail .gym-who .gym-today{padding:2px;font-size:11px}
+ .gym-pixel-rail .gym-coach{display:none}
+ .gym-pixel-rail .gym-rail-tabs button{min-height:20px;padding:3px 1px}
+ .gym-pixel-rail .gym-pals>p{margin:2px 0!important;font-size:10px}
+ .gym-pixel-rail .gym-pal-list .gym-pal{padding:3px}.gym-pixel-rail .gym-pal-list .gym-pal b{font-size:10px}
+ .gym-pixel-rail .gym-wxw .ft-orb{display:none}
+}
+
+@media(max-width:700px) and (max-height:900px){
+ #main:has(.gym-pixel-layout[data-page="3"])>.hero.gym-entry{width:min(100%,24dvh);max-height:8dvh}
+ #main:has(.gym-pixel-layout[data-page="3"])>.hero.gym-entry .hdr{max-height:8dvh}
+ .gym-pixel-layout[data-page="3"] .gym-coach{display:none}
+}
+@media(min-width:701px) and (max-height:760px){
+ .gym-pixel-layout[data-page="3"] .gym-pixel-rail{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:start}
+ .gym-pixel-layout[data-page="3"] .gym-who{grid-column:1;grid-row:1 / 3}
+ .gym-pixel-layout[data-page="3"] .gym-rail-tabs{grid-column:2;grid-row:1}
+ .gym-pixel-layout[data-page="3"] [data-gym-panel]{grid-column:2;grid-row:2}
+ .gym-pixel-layout[data-page="3"] .gym-coach{display:none}
+}
+@media(max-height:650px){
+ #main:has(.gym-pixel-layout)>.hero.gym-entry{width:min(100%,28dvh);max-height:9.3dvh}
+ #main:has(.gym-pixel-layout)>.hero.gym-entry .hdr{max-height:9.3dvh}
+}

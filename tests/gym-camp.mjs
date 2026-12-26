@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const file=fs.readFileSync(new URL('../js/gym-camp.js',import.meta.url),'utf8');
+const module=await import('data:text/javascript;base64,'+Buffer.from(file).toString('base64'));
+for(const [n,tier] of [[0,0],[1,1],[2,3],[3,3],[9,3]])assert.equal(module.resultTier(n),tier);
+const gym=fs.readFileSync(new URL('../js/gym.js',import.meta.url),'utf8');
+assert(gym.includes('const gain = r.succ + (d.id === loved && r.succ > 0 ? 1 : 0)'));
+assert(gym.includes('export const DRILLS_A_DAY = 2'));
+assert(gym.includes('store.set(`party/${id}/gym/bars/${d.id}`, total % BAR)'));
+assert(gym.includes('const pals = palsTrain(c, d)'));
+assert(gym.includes('succ:r.succ'));
+assert(gym.includes('drill:d,c,partners:pals.map(x=>x.n)'));
+assert(!file.includes('store.set('));
+assert(!file.includes('Math.random'));
+assert(file.includes('if(!canvas.isConnected||run!==token)return'));
+assert(file.includes("if(matchMedia('(prefers-reduced-motion: reduce)').matches)"));
+for(const id of ['boulder','agility','waterfall','targets','meditation','contest'])assert(file.includes(id+':'));
+console.log('Gym outcome mapping, unchanged rule hooks, six camps, replay isolation and reduced motion: PASS');

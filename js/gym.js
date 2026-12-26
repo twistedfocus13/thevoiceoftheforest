@@ -9,6 +9,7 @@ import { myId } from './app.js?v=20261226-winter-art';
 import { currentWeather, WEATHERS, showWeather, wxFxHTML, wxIconHTML } from './weather.js?v=6b0c6791';
 import { locations, spots, crewNames } from './friendzone.js?v=20261226-winter-art';
 import { RESIDENTS, gmTodo } from './chatter.js?v=6b0c6791';
+import { mountGymCards, mountGymResult } from './gym-camp.js?v=20261226-pixel-gym-v2';
 
 const BAR = 3;   // her ask 11-09 (she and her brother: training too slow): was 5
 // Training partners (her ask 10-29): a player may bring up to 3 Pokémon who live at the guild (Woodland Base in the
@@ -162,7 +163,7 @@ function gymChatHTML(wx) {
   const { lines, roster, next } = gymChat(wx);
   const at = new Date(next).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   return `<div class="card gym-chat"><div class="row" style="justify-content:space-between"><h3 style="margin:0">💬 Gym chatter</h3><span class="small muted">new chatter at ${at}${store.gmUnlocked() ? ' · <a href="#" id="gcoach">rename coach</a>' : ''}</span></div>
-    <div class="gc-board"><b class="small">📋 On the drills right now</b>${roster.map(([m, d]) => `<div class="gc-slot">${faceOf(m)}<span><b>${esc(SHORT[m] || m)}</b>${drillChip(d)}</span></div>`).join('')}</div>
+    <details class="gc-roster"><summary>On the drills right now</summary><div class="gc-board">${roster.map(([m, d]) => `<div class="gc-slot">${faceOf(m)}<span><b>${esc(SHORT[m] || m)}</b>${drillChip(d)}</span></div>`).join('')}</div></details>
     ${lines.map((l) => `<div class="gc-line ${l.who === COACH() ? 'coach' : ''}">${faceOf(l.who)}<div><b>${esc(SHORT[l.who] || l.who)}</b>${l.drill ? ' ' + drillChip(l.drill) : ''}<p>${esc(l.text)}</p></div></div>`).join('')}</div>`;
 }
 // the weather beside the chatter: what the sky is doing and what it means for training
@@ -196,35 +197,57 @@ export const DRILLS_A_DAY = 2;
 const drillsToday = (c) => (c.gym?.day === easternDay(Date.now()) ? Math.max(1, num(c.gym?.n)) : 0);   // older saves have no count: 1
 const trainedToday = (c) => drillsToday(c) >= DRILLS_A_DAY;
 
+let gymPage=0, gymRail='partners', palPage=0;
+function pagePals(root,selector,remember=false,size=6){
+ const entries=$$(selector,root),list=entries[0]?.parentElement;if(!list||entries.length<=size)return;
+ const n=Math.ceil(entries.length/size);let page=remember?Math.min(palPage,n-1):0;
+ const nav=document.createElement('div');nav.className='gym-pal-paging';nav.innerHTML='<button type="button" data-prev>‹ Previous</button><span></span><button type="button" data-next>Next ›</button>';list.after(nav);
+ function update(){entries.forEach((b,i)=>b.hidden=Math.floor(i/size)!==page);$('span',nav).textContent=(page+1)+' / '+n;$('[data-prev]',nav).disabled=page===0;$('[data-next]',nav).disabled=page===n-1;if(remember)palPage=page}
+ $('[data-prev]',nav).onclick=()=>{page=Math.max(0,page-1);update()};$('[data-next]',nav).onclick=()=>{page=Math.min(n-1,page+1);update()};update();
+}
 export function renderGym(main) {
   const gm = store.gmUnlocked();
   const c = party()[myId()];
   const head = `<div class="row" style="margin-top:12px"><a class="btn alt sm" href="#/guild">← Guild</a></div>
-    <div class="hero banner"><img class="hdr" src="assets/headers/wigglytuff_guild.png" alt=""></div>
-    <div class="section-title"><h2>🏋️ Training Gym</h2><span class="small muted">two drills a day · a full bar = 1 Training Point</span></div>`;
+    <div class="hero banner gym-entry"><img class="hdr" src="assets/headers/wigglytuff_guild.png" alt="Wigglytuff Guild training gym"></div>
+    <div class="section-title"><h2>Training Gym</h2><span class="small muted">two drills a day · a full bar = 1 Training Point</span></div>`;
   if (!c) { main.innerHTML = head + '<div class="card"><p>Pick your character on the Play page first, then come back to train.</p><a class="btn" href="#/join">Choose a character</a></div>'; return; }
   const { loved, hated } = natureLikes(c.nature);
   const done = trainedToday(c);
   const wx = gymWx();
   const lname = (id) => drillNow(DRILLS.find((d) => d.id === id) || {}, wx).name;
+const who = `<div class="card gym-who"><div class="grow"><b class="pix">${esc(c.nickname)}</b> <span class="small muted">${esc(c.pokemon || '')} · ${esc(c.nature || 'no nature')} · <b>${esc(rankOf(c))} rank</b> · ${num(c.tp)} Training Points</span>
+      <details class="gym-character-details"><summary>Nature & training notes</summary><p class="small" style="margin:4px 0 0">${loved ? `💖 Loves <b>${esc(lname(loved))}</b> · 💢 Hates <b>${esc(lname(hated))}</b>` : `${esc(c.nature || 'This nature')} has no favourite. Every drill feels the same.`}</p>
+      ${TYPE_FLAVOR[c.type1] ? `<p class="small muted" style="margin:4px 0 0">🗣️ ${esc(TYPE_FLAVOR[c.type1])}</p>` : ''}</details></div>
+      <div class="gym-today ${done ? 'rested' : ''}">${done ? '😴 Trained twice today<br><small>back tomorrow</small>' : drillsToday(c) ? '💪 One more drill today' : '💪 Ready to train'}</div></div>`;
+  const chatter = gymChat(wx).lines[0];
   main.innerHTML = head + `
-    <div class="card gym-who"><div class="grow"><b class="pix">${esc(c.nickname)}</b> <span class="small muted">${esc(c.pokemon || '')} · ${esc(c.nature || 'no nature')} · <b>${esc(rankOf(c))} rank</b> · ${num(c.tp)} Training Points</span>
-      <p class="small" style="margin:4px 0 0">${loved ? `💖 Loves <b>${esc(lname(loved))}</b> · 💢 Hates <b>${esc(lname(hated))}</b>` : `${esc(c.nature || 'This nature')} has no favourite. Every drill feels the same.`}</p>
-      ${TYPE_FLAVOR[c.type1] ? `<p class="small muted" style="margin:4px 0 0">🗣️ ${esc(TYPE_FLAVOR[c.type1])}</p>` : ''}</div>
-      <div class="gym-today ${done ? 'rested' : ''}">${done ? '😴 Trained twice today<br><small>back tomorrow</small>' : drillsToday(c) ? '💪 One more drill today' : '💪 Ready to train'}</div></div>
-    ${wxNoteHTML(c, wx)}
+    <nav class="gym-page-tabs" aria-label="Gym pages"><button type="button" data-gym-page="0" aria-pressed="${gymPage===0}">Drills 1–2</button><button type="button" data-gym-page="1" aria-pressed="${gymPage===1}">Drills 3–4</button><button type="button" data-gym-page="2" aria-pressed="${gymPage===2}">Drills 5–6</button><button type="button" data-gym-page="3" aria-pressed="${gymPage===3}">Partners & coach</button></nav>
+    <div class="gym-pixel-layout" data-page="${gymPage}">
     <div class="gym-grid">${DRILLS.map((d0) => { const d = drillNow(d0, wx);
       const prog = num(c.gym?.bars?.[d.id]); const dice = drillDice(c, d); const tag = d.id === loved ? 'loved' : d.id === hated ? 'hated' : '';
-      return `<div class="gym-card ${tag} ${d.indoor ? 'indoor' : ''}"><div class="gym-top"><span class="gym-ic">${d.icon}</span><div class="grow"><b>${esc(d.name)}${d.indoor ? ' <span class="gym-in">🏠 indoors</span>' : ''}</b><small>${esc(drillAttr(c, d))} + ${esc(d.skill)} · ${dice} ${dice === 1 ? 'die' : 'dice'}</small></div>
+      return `<div class="gym-card ${tag} ${d.indoor ? 'indoor' : ''}"><div class="gym-tile-art"><canvas width="360" height="200" data-gym-scene="${d.id}" data-indoor="${d.indoor?1:0}" aria-label="${esc(d.name)} training camp"></canvas></div><div class="gym-top"><div class="grow"><b>${esc(d.name)}${d.indoor ? ' <span class="gym-in">🏠 indoors</span>' : ''}</b><small>${esc(drillAttr(c, d))} + ${esc(d.skill)} · ${dice} ${dice === 1 ? 'die' : 'dice'}</small></div>
         ${tag ? `<span class="gym-tag">${tag === 'loved' ? '💖 Loves it' : '💢 Hates it'}</span>` : ''}</div>
-        <p class="small">${esc(d.text)}${tag === 'loved' ? ' <b>+1 die, +1 progress.</b>' : tag === 'hated' ? ' <b>−1 die, costs 1 Will.</b>' : ''}</p>
+        <p class="small gym-drill-desc">${esc(d.text)}${tag === 'loved' ? ' <b>+1 die, +1 progress.</b>' : tag === 'hated' ? ' <b>−1 die, costs 1 Will.</b>' : ''}</p>
         <div class="gym-bar" title="${prog}/${BAR}">${Array.from({ length: BAR }, (_, i) => `<i class="${i < prog ? 'on' : ''}"></i>`).join('')}<span>${Math.min(prog, BAR)}/${BAR}</span></div>
         <button class="btn block" data-train="${d.id}" ${done && !gm ? 'disabled' : ''}>${done ? (gm ? 'Train again (GM)' : 'Rested') : 'Train'}</button></div>`;
     }).join('')}</div>
-    ${palsHTML(c)}
-    <div class="card gym-spend"><h3 style="margin:0 0 4px">🏋️ Spend Training Points</h3><p class="small muted" style="margin:0 0 8px">You have <b>${num(c.tp)} TP</b>. Spend <b>5 TP</b> to retrain an attribute or adjust a learned move (the GM is told). Spend <b>25 TP</b> to raise Logic, Instinct, Humanity or Will by 1.</p>
+    <aside class="gym-pixel-rail">
+      ${who}
+      <div class="card gym-coach"><img src="assets/portraits/hariyama.png" alt=""><div><b>${esc(COACH())}</b><p>${esc(chatter?.text||'Ready to train?')}</p></div></div>
+      <nav class="gym-rail-tabs" aria-label="Gym details"><button type="button" data-gym-rail="partners" aria-pressed="${gymRail==='partners'}">Partners</button><button type="button" data-gym-rail="points" aria-pressed="${gymRail==='points'}">Training Points</button><button type="button" data-gym-rail="weather" aria-pressed="${gymRail==='weather'}">Weather</button><button type="button" data-gym-rail="chatter" aria-pressed="${gymRail==='chatter'}">Chatter</button></nav>
+      <section data-gym-panel="partners" ${gymRail==='partners'?'':'hidden'}>${palsHTML(c)||'<div class="card">No partners are available right now.</div>'}</section>
+      <section data-gym-panel="points" ${gymRail==='points'?'':'hidden'}><div class="card gym-spend"><h3 style="margin:0 0 4px">🏋️ Spend Training Points</h3><p class="small muted" style="margin:0 0 8px">You have <b>${num(c.tp)} TP</b>. Spend <b>5 TP</b> to retrain an attribute or adjust a learned move (the GM is told). Spend <b>25 TP</b> to raise Logic, Instinct, Humanity or Will by 1.</p>
       <div class="row"><button class="btn" data-spend="5" ${num(c.tp) < 5 ? 'disabled' : ''}>Use 5 TP</button><button class="btn alt" data-spend="25" ${num(c.tp) < 25 ? 'disabled' : ''}>Use 25 TP</button></div></div>
-    <div class="gym-bottom">${gymChatHTML(wx)}${gymWxHTML(c, wx)}</div>`;
+    </section><section data-gym-panel="weather" ${gymRail==='weather'?'':'hidden'}>${wxNoteHTML(c, wx)}<div class="gym-bottom">${gymWxHTML(c, wx)}</div></section><section data-gym-panel="chatter" ${gymRail==='chatter'?'':'hidden'}>${gymChatHTML(wx)}</section>
+    </aside></div>`;
+  const root = $('.gym-pixel-layout', main);
+  const setPage = (n) => {gymPage=n;root.dataset.page=String(n);$$('[data-gym-page]',main).forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.gymPage===n)))};
+  $$('[data-gym-page]', main).forEach(x=>x.onclick=()=>setPage(+x.dataset.gymPage));
+  $$('[data-gym-rail]',main).forEach(b=>b.onclick=()=>{gymRail=b.dataset.gymRail;$$('[data-gym-rail]',main).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$$('[data-gym-panel]',main).forEach(x=>x.hidden=x.dataset.gymPanel!==gymRail)});
+  pagePals(main,'[data-pal]',true,4);
+  pagePals(main,'.gym-chat .gc-line',false,2);
+  mountGymCards(main,{winter:document.documentElement.dataset.theme==='winter'}).catch(()=>{});
   $$('[data-train]', main).forEach((b) => b.onclick = () => train(c.id, b.dataset.train));
   // her ask 11-08: spend 5 TP (retrain) or 25 TP (+1 to a core stat) right on the training screen
   $$('[data-spend]', main).forEach((b) => b.onclick = () => {
@@ -257,13 +280,15 @@ function train(id, drillId) {
   const el = modal(`<h2>🤝 Bring anyone along?</h2><p class="small muted">Pick up to ${PALS_MAX} Pokémon from the guild to train with you. They earn their own Training Points.</p>
     <div class="gym-pal-list">${all.map((n) => { const r = npcRec(n); return `<button class="gym-pal ${pick.includes(n) ? 'on' : ''}" data-askpal="${esc(n)}"><b>${esc(n)}</b><small>${esc(rankOf(r))} · ${num(r.tp)} TP · bar ${num(r.prog)}/${BAR}</small></button>`; }).join('')}</div>
     <div class="row" style="margin-top:12px;gap:8px"><button class="btn" id="gogym">💪 Train${pick.length ? ` with ${pick.length}` : ''}</button><button class="btn alt" id="gosolo">Train alone</button></div>`);
+  pagePals(el,'[data-askpal]');
   const go = $('#gogym', el);
   $$('[data-askpal]', el).forEach((b) => b.onclick = () => {
     const n = b.dataset.askpal;
     if (pick.includes(n)) pick = pick.filter((x) => x !== n); else if (pick.length < PALS_MAX) pick = [...pick, n]; else return;
     b.classList.toggle('on', pick.includes(n)); go.textContent = `💪 Train${pick.length ? ` with ${pick.length}` : ''}`;
   });
-  const start = (list) => { store.set(`party/${id}/gymPals`, list); closeModal(); setTimeout(() => doTrain(id, drillId), 60); };
+  let started=false;
+  const start = (list) => { if(started)return;started=true;store.set(`party/${id}/gymPals`, list); closeModal(); setTimeout(() => doTrain(id, drillId), 60); };
   go.onclick = () => start(pick); $('#gosolo', el).onclick = () => start([]);
 }
 function doTrain(id, drillId) {
@@ -287,8 +312,9 @@ function doTrain(id, drillId) {
   const story = STORY[Math.min(3, r.succ)];
   const pals = palsTrain(c, d);
   logRoll(c.nickname, `Training: ${d.name} (${drillAttr(c, d)} + ${d.skill})`, r.dice, `${r.succ} success${r.succ === 1 ? '' : 'es'}${r.onesPen ? ` (two 1s cancelled ${r.onesPen > 1 ? r.onesPen : 'one'})` : ''} · +${gain} progress${tp ? ` · +${tp} Training Point${tp > 1 ? 's' : ''}!` : ''}`);
-  modal(`<h2>${d.icon} ${esc(d.name)}</h2>
-    <div class="result">${diceFaces(r.dice)}<div class="big">${r.succ} success${r.succ === 1 ? '' : 'es'}</div></div>
+  const resultSheet = modal(`<h2>${esc(d.name)}</h2>
+    <div class="gym-result-camp"><canvas width="360" height="200" data-gym-result aria-label="${esc(c.nickname)} training: ${esc(d.name)}; ${r.succ} successes"></canvas><div class="gym-scene-caption"><span data-gym-phase role="status" aria-live="polite">Preparing the arena…</span><button class="btn alt sm" type="button" data-gym-replay disabled>Replay scene</button></div></div>
+    <div class="result gym-dice-summary">${diceFaces(r.dice)}<div class="big">${r.succ} success${r.succ === 1 ? '' : 'es'}</div></div>
     ${r.onesPen ? `<p class="small">🎲 ${r.raw} ${r.raw === 1 ? 'die' : 'dice'} hit, but every two 1s cancel a success (−${r.onesPen}).</p>` : ''}
     <p>${esc(story)}</p>
     ${d.id === loved ? `<p class="small">💖 ${esc(c.nickname)} loves this drill! ${r.succ ? '+1 bonus progress.' : ''}</p>` : d.id === hated ? `<p class="small">💢 ${esc(c.nickname)} hated every second of it (−1 Will).</p>` : ''}
@@ -296,4 +322,6 @@ function doTrain(id, drillId) {
     ${tp ? `<div class="win tight" style="font-size:18px">🎉 Bar full! +${tp} Training Point${tp > 1 ? 's' : ''} (now ${num(c.tp) + tp})</div>` : ''}
     ${pals.length ? `<h4 style="margin:10px 0 4px">🤝 Your training partners</h4><ul class="gym-pal-res">${pals.map((x) => `<li><b>${esc(x.n)}</b>: +${x.succ} progress${x.tp ? ` · 🎉 +${x.tp} Training Point (now ${x.now})` : ''}</li>`).join('')}</ul>` : ''}
     <div class="row" style="margin-top:10px"><button class="btn" data-close>Done</button></div>`);
+  resultSheet.classList.add('gym-result-sheet');
+  mountGymResult(resultSheet,{drill:d,c,partners:pals.map(x=>x.n),succ:r.succ,winter:document.documentElement.dataset.theme==='winter'}).catch(()=>{const phase=resultSheet.querySelector('[data-gym-phase]');if(phase)phase.textContent='Scene unavailable. Your actual roll and Training Points are saved.'});
 }
