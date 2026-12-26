@@ -3,7 +3,7 @@
 import { CURSORS, REWARD_CURSORS, cursorKind, cursorChoices, setCursorKind, refreshCursor } from './digcursor.js?v=6b0c6791';
 import * as store from './store.js?v=6b0c6791';
 import { $, $$, esc, toast } from './util.js?v=6b0c6791';
-import { giftNote } from './mailbox.js?v=6b0c6791';
+import { giftNote } from './mailbox.js?v=20261226-winter-art';
 import { unlockChar } from './charlock.js?v=6b0c6791';
 import { modal, closeModal, portrait } from './ui.js?v=6b0c6791';
 import { skinPicker } from './dice3d.js?v=6b0c6791';

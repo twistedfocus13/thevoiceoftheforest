@@ -9,8 +9,8 @@ import { $, esc, toast } from './util.js?v=6b0c6791';
 import { modal } from './ui.js?v=6b0c6791';
 import { walkSprite, FALL_ON } from './fzscene.js?v=6b0c6791';
 import { DECOR } from './basedecor.js?v=6b0c6791';
-import { hasBase } from './mybase.js?v=6b0c6791';
-import { myId } from './app.js?v=6b0c6791';
+import { hasBase } from './mybase.js?v=20261226-winter-art';
+import { myId } from './app.js?v=20261226-winter-art';
 import { startMusic, stopMusic, startRain, muted, setMuted, ensureAudio, fadeMusic, rustle } from './chiptune.js?v=6b0c6791';
 
 const F = 'assets/fall/';

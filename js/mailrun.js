@@ -8,11 +8,11 @@
 // Art: Explorers of Sky skies/clouds and Sunshell beach strips (TSR rips), Wingull/Taillow/Starly sprites (SpriteCollab).
 import * as store from './store.js?v=6b0c6791';
 import { $, esc, num, uid } from './util.js?v=6b0c6791';
-import { me, logRoll, gameBondGreat } from './play.js?v=6b0c6791';
+import { me, logRoll, gameBondGreat } from './play.js?v=20261226-winter-art';
 import { dailyRoll, currentWeather, WEATHERS } from './weather.js?v=6b0c6791';
 import { gameSay } from './chatter.js?v=6b0c6791';
 import { markWinner } from './sparkle.js?v=6b0c6791';
-import { rareItem } from './sentry.js?v=6b0c6791';
+import { rareItem } from './sentry.js?v=20261226-winter-art';
 import { startBroadcast } from './watch.js?v=6b0c6791';
 import { stepSound, missSound, jingle, ensureAudio, startMusic, stopMusic, muted, setMuted } from './chiptune.js?v=6b0c6791';
 

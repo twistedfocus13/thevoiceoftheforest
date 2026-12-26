@@ -6,11 +6,11 @@
 // A tent left too long collapses. Tap targets act on press (one listener on the scene; her 11-08 "it isn't taking the first time").
 import * as store from './store.js?v=6b0c6791';
 import { $, esc, toast, num } from './util.js?v=6b0c6791';
-import { me, logRoll } from './play.js?v=6b0c6791';
+import { me, logRoll } from './play.js?v=20261226-winter-art';
 import { dailyRoll } from './weather.js?v=6b0c6791';
 import { gameSay } from './chatter.js?v=6b0c6791';
 import { markWinner } from './sparkle.js?v=6b0c6791';
-import { faceSrc } from './sentry.js?v=6b0c6791';
+import { faceSrc } from './sentry.js?v=20261226-winter-art';
 import { pageMusic } from './chiptune.js?v=6b0c6791';
 
 export const isCafe = (g) => g.kind === 'cafe' || g.id === 'mess-hall-rush';

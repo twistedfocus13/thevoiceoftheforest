@@ -5,7 +5,7 @@ import * as store from './store.js?v=6b0c6791';
 import { esc, num, toast } from './util.js?v=6b0c6791';
 import { maxHp } from './ui.js?v=6b0c6791';
 import { loadIndex, find } from './effects.js?v=6b0c6791';
-import { logRoll } from './play.js?v=6b0c6791';
+import { logRoll } from './play.js?v=20261226-winter-art';
 
 const CURES = [[/heals? poison/i, ['Poison', 'Badly Poisoned']], [/heals? paralysis/i, ['Paralysis']], [/heals? sleep/i, ['Sleep']], [/heals? burn/i, ['Burn']],
   [/heals? frozen/i, ['Frozen']], [/heals? confusion/i, ['Confused']], [/heals? infatuat/i, ['Infatuated']]];

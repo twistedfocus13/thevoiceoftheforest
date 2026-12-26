@@ -3,7 +3,7 @@
 // doing your duty, a great shift pays Poké and can turn up a rare item. One shift per character per day.
 import * as store from './store.js?v=6b0c6791';
 import { $, $$, esc, toast, num, uid } from './util.js?v=6b0c6791';
-import { me, logRoll, gameBondGreat } from './play.js?v=6b0c6791';
+import { me, logRoll, gameBondGreat } from './play.js?v=20261226-winter-art';
 import { dailyRoll } from './weather.js?v=6b0c6791';
 import { gameSay } from './chatter.js?v=6b0c6791';
 import { markWinner } from './sparkle.js?v=6b0c6791';

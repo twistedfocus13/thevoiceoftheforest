@@ -6,7 +6,7 @@ import * as store from './store.js?v=6b0c6791';
 import { unlockChar, charOpen, pinOf } from './charlock.js?v=6b0c6791';
 import { $, $$, esc, toast, num } from './util.js?v=6b0c6791';
 import { modal, closeModal, portrait } from './ui.js?v=6b0c6791';
-import { logRoll, me } from './play.js?v=6b0c6791';
+import { logRoll, me } from './play.js?v=20261226-winter-art';
 import { WEATHERS, currentWeather, dailyRoll } from './weather.js?v=6b0c6791';
 import { gameSay } from './chatter.js?v=6b0c6791';
 

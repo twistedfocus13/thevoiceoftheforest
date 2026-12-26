@@ -9,7 +9,7 @@ import { modal, closeModal, portrait, diceFaces } from './ui.js?v=6b0c6791';
 import { loadIndex, find } from './effects.js?v=6b0c6791';
 import { RANK_NAMES } from './content.js?v=6b0c6791';
 import { HABITATS } from './habitats.js?v=6b0c6791';
-import { logRoll } from './play.js?v=6b0c6791';
+import { logRoll } from './play.js?v=20261226-winter-art';
 
 const ATTRS = ['Strength', 'Dexterity', 'Vitality', 'Special', 'Insight'];
 const SKILLS = ['Alert', 'Brawl', 'Channel', 'Evasion', 'Clash'];

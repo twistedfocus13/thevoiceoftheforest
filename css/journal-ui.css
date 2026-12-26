@@ -448,3 +448,118 @@ html[data-theme="winter"] .nursery-mini{background-image:url('../assets/nursery/
 html[data-theme="winter"] body[data-page-hidden] .walk-scene.moving{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){html[data-theme="winter"] .walk-scene.moving{animation:none!important}}
 html[data-theme="winter"] .tv-home .tv-widget[data-widget="nursery"]{--widget-art:url('../assets/nursery/winter_fernshade.webp')!important;background-position:48% center}
+
+/* Painted Winter Wonderland editions. Existing art is still used in all other themes;
+   the images, names, hit regions and sprite anchors do not change with the season. */
+html[data-theme="winter"] {
+  --frost-window: url('../assets/winter/window-frost.svg') center/100% 100% no-repeat;
+  --frost-pane: linear-gradient(135deg,#edfaff30,transparent 26%,#d5eff720 66%,#e3f4ff40);
+}
+html[data-theme="winter"] .fzs-cube.pic:not(.locked):not(.base-scene .fzs-cube)::before {
+  inset:0;height:auto;background:var(--frost-window),var(--frost-pane);
+  box-shadow:inset 0 0 7px #d7f3ff90,inset 0 0 0 2px #cdeaff9e;
+}
+html[data-theme="winter"] .fz-room-sheet .fzs-cube.pic:not(.locked)::before {
+  background:none;box-shadow:inset 0 0 0 1px #c8e6f5a0;
+}
+html[data-theme="winter"] .tv-home :is(.tv-widget,.tv-chapter-widget)::before {
+  background:var(--frost-window),var(--frost-pane);box-shadow:inset 0 0 14px #cfecff65;
+  animation:none;
+}
+html[data-theme="winter"] #main .hero:not(:has(.over))::after {
+  background:var(--frost-window),linear-gradient(135deg,#d9f3ff1c,transparent 32%,#cdeafa20);
+}
+html[data-theme="winter"] #main .hero:not(:has(.over)) img {filter:none;image-rendering:auto}
+html[data-theme="winter"] .navtile-head::after {
+  content:"";position:absolute;inset:0;pointer-events:none;background:var(--frost-window),var(--frost-pane);
+  border-radius:inherit;box-shadow:inset 0 0 8px #d6f2ff75;
+}
+html[data-theme="winter"] .navtile-head span {z-index:1}
+html[data-theme="winter"] .shop-short img {outline:1px solid #d2f1ff;box-shadow:0 0 0 2px #7dabc780}
+html[data-theme="winter"] .base-scene:not(.in-tent) .fzs-cube.pic {
+  background:url('../assets/nursery/winter_fernshade.webp') center/cover no-repeat!important;image-rendering:auto;
+}
+html[data-theme="winter"] .base-scene:not(.in-tent) .fzs-cube.pic::before {display:none}
+html[data-theme="winter"] .fzs-canopy-layer::before {background:none}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_band_l.jpg"] {background-image:url("../assets/winter/woodland_band_l.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_band_l.jpg"] {content:url("../assets/winter/woodland_band_l.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_guild.jpg"] {background-image:url("../assets/winter/woodland_guild.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_guild.jpg"] {content:url("../assets/winter/woodland_guild.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_band_r.jpg"] {background-image:url("../assets/winter/woodland_band_r.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_band_r.jpg"] {content:url("../assets/winter/woodland_band_r.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_c_tl.jpg"] {background-image:url("../assets/winter/woodland_c_tl.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_c_tl.jpg"] {content:url("../assets/winter/woodland_c_tl.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_camp.jpg"] {background-image:url("../assets/winter/woodland_camp.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_camp.jpg"] {content:url("../assets/winter/woodland_camp.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_c_tr.jpg"] {background-image:url("../assets/winter/woodland_c_tr.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_c_tr.jpg"] {content:url("../assets/winter/woodland_c_tr.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_fernshade.jpg"] {background-image:url("../assets/winter/woodland_fernshade.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_fernshade.jpg"] {content:url("../assets/winter/woodland_fernshade.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_staff.jpg"] {background-image:url("../assets/winter/woodland_staff.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_staff.jpg"] {content:url("../assets/winter/woodland_staff.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_mossy.jpg"] {background-image:url("../assets/winter/woodland_mossy.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_mossy.jpg"] {content:url("../assets/winter/woodland_mossy.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_miltankshack.jpg"] {background-image:url("../assets/winter/woodland_miltankshack.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_miltankshack.jpg"] {content:url("../assets/winter/woodland_miltankshack.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_acorn.jpg"] {background-image:url("../assets/winter/woodland_acorn.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_acorn.jpg"] {content:url("../assets/winter/woodland_acorn.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_hearth.jpg"] {background-image:url("../assets/winter/woodland_hearth.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_hearth.jpg"] {content:url("../assets/winter/woodland_hearth.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_watcher.jpg"] {background-image:url("../assets/winter/woodland_watcher.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_watcher.jpg"] {content:url("../assets/winter/woodland_watcher.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_c_bl.jpg"] {background-image:url("../assets/winter/woodland_c_bl.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_c_bl.jpg"] {content:url("../assets/winter/woodland_c_bl.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_mushroom.jpg"] {background-image:url("../assets/winter/woodland_mushroom.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_mushroom.jpg"] {content:url("../assets/winter/woodland_mushroom.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_c_br.jpg"] {background-image:url("../assets/winter/woodland_c_br.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_c_br.jpg"] {content:url("../assets/winter/woodland_c_br.webp");image-rendering:auto}
+html[data-theme="winter"] :is(.fzs-cube.pic,.fzs-canopy-layer)[style*="woodland_trail.jpg"] {background-image:url("../assets/winter/woodland_trail.webp")!important}
+html[data-theme="winter"] img[src$="friendzone/woodland_trail.jpg"] {content:url("../assets/winter/woodland_trail.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/home.jpg"] {content:url("../assets/winter/home.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/guilds.jpg"] {content:url("../assets/winter/guilds.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/items.jpg"] {content:url("../assets/winter/items.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/messhall.jpg"] {content:url("../assets/winter/messhall.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/guild_shop_hd.jpg"] {content:url("../assets/winter/guild_shop_hd.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/chapter_0.jpg"] {content:url("../assets/winter/chapter_0.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/items_orbs.jpg"] {content:url("../assets/winter/items_orbs.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/items_treasure.jpg"] {content:url("../assets/winter/items_treasure.webp");image-rendering:auto}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="characters"] {--widget-art:url("../assets/winter/messhall.webp")!important}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="guild"] {--widget-art:url("../assets/winter/guilds.webp")!important}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="vault"] {--widget-art:url("../assets/winter/items_treasure.webp")!important}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="shop"] {--widget-art:url("../assets/winter/guild_shop_hd.webp")!important}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="gym"] {--widget-art:url("../assets/winter/woodland_trail.webp")!important}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="bases"] {--widget-art:url("../assets/winter/woodland_mossy.webp")!important}
+
+html[data-theme="winter"] .tv-home .tv-chapter-widget {--widget-art:url("../assets/winter/guilds.webp")!important}
+/* Natural painted mineral pool fills the whole playdate scene during bathing.
+   Flow and surface light are layered over the painted water, behind the pets. */
+html[data-theme="winter"] .np-room .np-spring {
+  inset:0;width:100%;height:100%;translate:none;z-index:0;border:0;border-radius:0;
+  background:url('../assets/winter/hot_spring.webp') center/cover no-repeat;
+  box-shadow:none;pointer-events:none;overflow:hidden;animation:winter-spring-show .7s ease-out;
+}
+@keyframes winter-spring-show {from{opacity:0}to{opacity:1}}
+html[data-theme="winter"] .np-spring b,html[data-theme="winter"] .np-spring .np-cl {display:none}
+html[data-theme="winter"] .np-spring .np-cliff {top:35%;bottom:33%;width:84px;height:auto}
+html[data-theme="winter"] .np-spring .np-fall {
+  inset:0;left:50%;width:100%;border-radius:30% 12% 14% 20%;opacity:.55;
+  background:linear-gradient(90deg,transparent,#b7e5f432,#d9f8ff40,transparent);
+  box-shadow:none;mask-image:linear-gradient(90deg,transparent,#000 16%,#000 80%,transparent);
+}
+html[data-theme="winter"] .np-spring .np-fall u {
+  background:repeating-linear-gradient(167deg,transparent 0 11px,#e3fcff8c 13px 15px,transparent 18px 29px);
+  animation-duration:.65s;
+}
+html[data-theme="winter"] .np-spring .np-foam {bottom:-8px;width:95px;height:17px;opacity:.6}
+html[data-theme="winter"] .np-spring .np-spray {bottom:-3px}
+html[data-theme="winter"] .np-spring .np-ripple {top:68%;width:66px;height:12px;border-width:1px;border-color:#bde7fcb0}
+html[data-theme="winter"] .np-spring > i {bottom:26%;width:calc(42px * var(--w));height:36px;filter:blur(9px);animation-duration:4.6s}
+html[data-theme="winter"] .np-spring::after {
+  content:"";position:absolute;left:0;right:0;top:70%;bottom:7%;pointer-events:none;opacity:.4;
+  background:repeating-linear-gradient(174deg,transparent 0 24px,#c3f4f34d 25px 26px,transparent 28px 47px);
+  mask-image:radial-gradient(ellipse,#000 18%,transparent 72%);animation:winter-spring-water 6s linear infinite;
+}
+@keyframes winter-spring-water {to{background-position:75px 48px}}
+html[data-theme="winter"] .np-room .np-nests {z-index:2}
+html[data-theme="winter"] body[data-page-hidden] .np-spring *,html[data-theme="winter"] body[data-page-hidden] .np-spring::after {animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){html[data-theme="winter"] .np-spring,html[data-theme="winter"] .np-spring *,html[data-theme="winter"] .np-spring::after {animation:none!important}}

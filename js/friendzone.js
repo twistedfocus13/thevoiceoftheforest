@@ -6,12 +6,12 @@ import { modal, closeModal } from './ui.js?v=6b0c6791';
 import { mountFzScene, MAPS, ZOOM_PICS } from './fzscene.js?v=6b0c6791';
 import { merged, editContent } from './content-store.js?v=6b0c6791';
 import { CHAPTERS } from './content.js?v=6b0c6791';
-import { giftNote } from './mailbox.js?v=6b0c6791';
+import { giftNote } from './mailbox.js?v=20261226-winter-art';
 import { guildSay } from './chatter.js?v=6b0c6791';
-import { myId } from './app.js?v=6b0c6791';
-import { hasBase, openBase } from './mybase.js?v=6b0c6791';
+import { myId } from './app.js?v=20261226-winter-art';
+import { hasBase, openBase } from './mybase.js?v=20261226-winter-art';
 import { shackButtons } from './miltank.js?v=6b0c6791';
-import { openFeast, fallHubDecor } from './fallfeast.js?v=6b0c6791';
+import { openFeast, fallHubDecor } from './fallfeast.js?v=20261226-winter-art';
 
 export const LOCATIONS = [
   {

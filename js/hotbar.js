@@ -3,12 +3,12 @@
 import * as store from './store.js?v=6b0c6791';
 import { $, esc, num, toast } from './util.js?v=6b0c6791';
 import { modal } from './ui.js?v=6b0c6791';
-import { mailWaiting, openMyMailbox } from './mailbox.js?v=6b0c6791';
-import { sentryDue } from './sentry.js?v=6b0c6791';
-import { kitchenDue } from './kitchen.js?v=6b0c6791';
-import { nurseryDue } from './nursery.js?v=6b0c6791';
-import { itemInfo, useBagItem, itemPopHTML } from './itemuse.js?v=6b0c6791';
-import { openFriends, friendsOf, isOnline } from './friends.js?v=6b0c6791';
+import { mailWaiting, openMyMailbox } from './mailbox.js?v=20261226-winter-art';
+import { sentryDue } from './sentry.js?v=20261226-winter-art';
+import { kitchenDue } from './kitchen.js?v=20261226-winter-art';
+import { nurseryDue } from './nursery.js?v=20261226-winter-art';
+import { itemInfo, useBagItem, itemPopHTML } from './itemuse.js?v=20261226-winter-art';
+import { openFriends, friendsOf, isOnline } from './friends.js?v=20261226-winter-art';
 
 export const MAP_IMG = 'assets/maps/world_map.jpg';
 const meId = () => { try { return localStorage.getItem('dc.me.' + store.tableCode()) || ''; } catch { return ''; } };

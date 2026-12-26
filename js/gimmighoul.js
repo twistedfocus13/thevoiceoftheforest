@@ -3,7 +3,7 @@
 import * as store from './store.js?v=6b0c6791';
 import { esc, toast, num, die } from './util.js?v=6b0c6791';
 import { markWinner } from './sparkle.js?v=6b0c6791';
-import { logRoll } from './play.js?v=6b0c6791';
+import { logRoll } from './play.js?v=20261226-winter-art';
 import { gameSay } from './chatter.js?v=6b0c6791';
 
 const PAGES = [['join', 'Home'], ['play', 'Play'], ['guild', 'Guild'], ['vault', 'Vault'], ['games', 'Games'], ['rules', 'Rulebook']];

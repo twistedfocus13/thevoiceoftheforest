@@ -9,7 +9,7 @@
 // Follow-up: a bigger close-up, and sky over the room (coloured for the time of day, clouds by day, stars at night).
 import * as store from './store.js?v=6b0c6791';
 import { $, $$, esc, toast, num, uid } from './util.js?v=6b0c6791';
-import { me, logRoll } from './play.js?v=6b0c6791';
+import { me, logRoll } from './play.js?v=20261226-winter-art';
 import { currentWeather, WEATHERS, wxFxHTML } from './weather.js?v=6b0c6791';
 import { gameSay, gmTodo, RESIDENTS } from './chatter.js?v=6b0c6791';
 import { markWinner } from './sparkle.js?v=6b0c6791';
@@ -1015,7 +1015,7 @@ function startPartyPet(roomEl, pet, b, label, idx = 0, ownerId = '') {
         for (let i = 0; i < 12 && alive(); i++) { if (i % 4 === 3) await free(Math.max(10, Math.min(roomEl.clientWidth - pw - 10, x + (Math.random() - 0.5) * 160))); row(i % 2 ? 'nod' : 'hop', false); fx(['♪', '🎵', '♫', '💃'][i % 4], i % 2 ? 14 : -14); await wait(750); }
         row('idle');
       } else if (what === 'spring') {
-        const tx = mid() + (Math.random() - 0.5) * 300; await free(tx); const ob = pet.style.bottom; pet.style.bottom = Math.round(40 - ph * 0.47) + 'px'; pet.style.clipPath = 'inset(0 0 47% 0)';   // her 11-14: really sit IN the water (feet are 56% down the frame)
+        const winter = document.documentElement.dataset.theme === 'winter'; const bathW = Math.min(300, Math.max(0, roomEl.clientWidth * .66 - pw)); const tx = Math.max(4, Math.min(roomEl.clientWidth - pw - 4, mid() + (Math.random() - 0.5) * bathW)); await free(tx); const ob = pet.style.bottom; const waterline = winter ? roomEl.clientHeight * .18 : 40; pet.style.bottom = Math.round(waterline - ph * .47) + 'px'; pet.style.clipPath = 'inset(0 0 47% 0)';   // her 11-14: really sit IN the water (feet are 56% down the frame)
         row('sleep', true, 1.6); for (let i = 0; i < 4 && alive(); i++) { fx(i % 2 ? '♨️' : '😌'); await wait(1800); }
         care('clean'); pet.style.clipPath = ''; pet.style.bottom = ob; row('hop', false); fx('💕'); await wait(800); row('idle');
       }

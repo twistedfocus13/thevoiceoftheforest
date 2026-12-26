@@ -3,11 +3,11 @@
 // face react to every hit or missed step. A daily chore like Sentry Duty: a great practice pays Poké and maybe a rare item.
 import * as store from './store.js?v=6b0c6791';
 import { $, $$, esc, toast, num, uid } from './util.js?v=6b0c6791';
-import { me, logRoll, gameBondGreat } from './play.js?v=6b0c6791';
+import { me, logRoll, gameBondGreat } from './play.js?v=20261226-winter-art';
 import { dailyRoll } from './weather.js?v=6b0c6791';
 import { gameSay } from './chatter.js?v=6b0c6791';
 import { markWinner } from './sparkle.js?v=6b0c6791';
-import { faceHTML, faceSrc, spKey, rareItem } from './sentry.js?v=6b0c6791';
+import { faceHTML, faceSrc, spKey, rareItem } from './sentry.js?v=20261226-winter-art';
 import { startMusic, stopMusic, stepSound, missSound, jingle, muted, setMuted } from './chiptune.js?v=6b0c6791';
 import { startBroadcast } from './watch.js?v=6b0c6791';
 

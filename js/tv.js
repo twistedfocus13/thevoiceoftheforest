@@ -3,21 +3,21 @@
 // This screen faces the whole table, so nothing here may show hidden missions or other GM-only data.
 import * as store from './store.js?v=6b0c6791';
 import { $, esc, num } from './util.js?v=6b0c6791';
-import { tvMode, openSettings } from './theme.js?v=6b0c6791';
-import { renderFriendZone, locations } from './friendzone.js?v=6b0c6791';
-import { missionBy, GUILD_ICON, rankFor, shop } from './guild.js?v=6b0c6791';
-import { renderMessHall, renderRoster, rosterAllowed, liveTeamFx, fxLeftHTML } from './play.js?v=6b0c6791';
-import { renderNurseryParty } from './nursery.js?v=6b0c6791';
+import { tvMode, openSettings } from './theme.js?v=20261226-winter-art';
+import { renderFriendZone, locations } from './friendzone.js?v=20261226-winter-art';
+import { missionBy, GUILD_ICON, rankFor, shop } from './guild.js?v=20261226-winter-art';
+import { renderMessHall, renderRoster, rosterAllowed, liveTeamFx, fxLeftHTML } from './play.js?v=20261226-winter-art';
+import { renderNurseryParty } from './nursery.js?v=20261226-winter-art';
 import { chatterLatestHTML } from './chatter.js?v=6b0c6791';
 import { currentWeather, WEATHERS, wxFxHTML, wxIconHTML, showWeather } from './weather.js?v=6b0c6791';
 import { sitePages } from './sitepages.js?v=6b0c6791';
-import { openBase, hasBase } from './mybase.js?v=6b0c6791';
-import { topPatron } from './vault.js?v=6b0c6791';
+import { openBase, hasBase } from './mybase.js?v=20261226-winter-art';
+import { topPatron } from './vault.js?v=20261226-winter-art';
 import { portrait, modal } from './ui.js?v=6b0c6791';
-import { games } from './games.js?v=6b0c6791';
-import { DRILLS } from './gym.js?v=6b0c6791';
-import { ranks } from './rulebook.js?v=6b0c6791';
-import { sideActionsHTML, bindSideActions } from './hotbar.js?v=6b0c6791';
+import { games } from './games.js?v=20261226-winter-art';
+import { DRILLS } from './gym.js?v=20261226-winter-art';
+import { ranks } from './rulebook.js?v=20261226-winter-art';
+import { sideActionsHTML, bindSideActions } from './hotbar.js?v=20261226-winter-art';
 
 // her ask 11-07: the Bases tile (in place of GM): every character's base as a door to knock on, like igloos on a map
 function renderBases(main) {

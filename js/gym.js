@@ -4,10 +4,10 @@
 import * as store from './store.js?v=6b0c6791';
 import { $, $$, esc, num, pool } from './util.js?v=6b0c6791';
 import { modal, closeModal, diceFaces } from './ui.js?v=6b0c6791';
-import { statVal, logRoll } from './play.js?v=6b0c6791';
-import { myId } from './app.js?v=6b0c6791';
+import { statVal, logRoll } from './play.js?v=20261226-winter-art';
+import { myId } from './app.js?v=20261226-winter-art';
 import { currentWeather, WEATHERS, showWeather, wxFxHTML, wxIconHTML } from './weather.js?v=6b0c6791';
-import { locations, spots, crewNames } from './friendzone.js?v=6b0c6791';
+import { locations, spots, crewNames } from './friendzone.js?v=20261226-winter-art';
 import { RESIDENTS, gmTodo } from './chatter.js?v=6b0c6791';
 
 const BAR = 3;   // her ask 11-09 (she and her brother: training too slow): was 5

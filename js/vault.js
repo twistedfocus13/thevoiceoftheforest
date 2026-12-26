@@ -2,12 +2,12 @@
 // Poké given to / taken from the shared coffers, shop buys, end-of-session rewards, items stored or taken out.
 import * as store from './store.js?v=6b0c6791';
 import { $, $$, esc, num, uid, toast, timeAgo } from './util.js?v=6b0c6791';
-import { GUILDS2, guildName, shopShortcuts } from './guild.js?v=6b0c6791';
-import { addItem, me, pokeMove } from './play.js?v=6b0c6791';
+import { GUILDS2, guildName, shopShortcuts } from './guild.js?v=20261226-winter-art';
+import { addItem, me, pokeMove } from './play.js?v=20261226-winter-art';
 import { ixLink } from './effects.js?v=6b0c6791';
 import { gmTodo, guildSay } from './chatter.js?v=6b0c6791';
 import { DECOR } from './basedecor.js?v=6b0c6791';
-import { palette } from './theme.js?v=6b0c6791';
+import { palette } from './theme.js?v=20261226-winter-art';
 import { modal, closeModal } from './ui.js?v=6b0c6791';
 
 // Each guild's own colours on this page, so players can tell at a glance whose storage they're looking at.

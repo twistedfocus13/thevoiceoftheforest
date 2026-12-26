@@ -6,7 +6,7 @@
 import * as store from './store.js?v=6b0c6791';
 import { portrait } from './ui.js?v=6b0c6791';
 import { $, $$, esc, toast, num } from './util.js?v=6b0c6791';
-import { logRoll, me } from './play.js?v=6b0c6791';
+import { logRoll, me } from './play.js?v=20261226-winter-art';
 import { gameSay } from './chatter.js?v=6b0c6791';
 import { markWinner } from './sparkle.js?v=6b0c6791';
 import { startMusic, stopMusic, ensureAudio, cardSound, jingle, muted, setMuted } from './chiptune.js?v=6b0c6791';

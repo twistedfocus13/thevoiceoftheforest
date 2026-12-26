@@ -5,7 +5,7 @@
 // First finished game each day pays Poké by score. balllab/<id> = { best, runs, paidDay, last }.
 import * as store from './store.js?v=6b0c6791';
 import { $, esc, num } from './util.js?v=6b0c6791';
-import { me, logRoll } from './play.js?v=6b0c6791';
+import { me, logRoll } from './play.js?v=20261226-winter-art';
 import { dailyRoll } from './weather.js?v=6b0c6791';
 import { gameSay } from './chatter.js?v=6b0c6791';
 import { markWinner } from './sparkle.js?v=6b0c6791';

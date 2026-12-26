@@ -7,12 +7,12 @@
 // State: party/<id>/tickets, carnival/<id> = { day, plays: { game: n }, best: { game: score }, star: { closed: [sections], day }, freePrize, wishes, total }.
 import * as store from './store.js?v=6b0c6791';
 import { $, $$, esc, toast, num } from './util.js?v=6b0c6791';
-import { me, logRoll } from './play.js?v=6b0c6791';
+import { me, logRoll } from './play.js?v=20261226-winter-art';
 import { markWinner } from './sparkle.js?v=6b0c6791';
 import { ensureAudio, jingle, stepSound, missSound, pageMusic } from './chiptune.js?v=6b0c6791';
-import { buddyLook, carnivalCare } from './nursery.js?v=6b0c6791';
+import { buddyLook, carnivalCare } from './nursery.js?v=20261226-winter-art';
 import { DECOR } from './basedecor.js?v=6b0c6791';
-import { THEMES, DICE_REWARDS } from './theme.js?v=6b0c6791';
+import { THEMES, DICE_REWARDS } from './theme.js?v=20261226-winter-art';
 import { REWARD_CURSORS } from './digcursor.js?v=6b0c6791';
 import { midwayHTML, mountMidway } from './midway.js?v=6b0c6791';
 

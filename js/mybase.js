@@ -9,7 +9,7 @@ import { modal, closeModal } from './ui.js?v=6b0c6791';
 import { RANK_NAMES } from './content.js?v=6b0c6791';
 import { mountFzScene } from './fzscene.js?v=6b0c6791';
 import { DECOR, KINDS } from './basedecor.js?v=6b0c6791';
-import { myId } from './app.js?v=6b0c6791';
+import { myId } from './app.js?v=20261226-winter-art';
 
 // what can be built: [name, picture, width on screen (px at full size), what it says when tapped]
 const ITEMS = {
@@ -281,7 +281,7 @@ export function openBase(ownerId, { from = null } = {}) {
       const el2 = els[Math.floor(Math.random() * els.length)]; play(el2, items[el2.dataset.bi], free[Math.floor(Math.random() * free.length)], true);
     }, 7000);
     // her ask 11-01: the owner's nursery buddy hangs out at the base like a Puffle (an egg sits bundled in a blanket)
-    import('./nursery.js?v=6b0c6791').then((n) => n.buddyLook?.(ownerId)).then((bl) => { if (bl && s.strip.isConnected) addBuddy(bl); }).catch(() => {});
+    import('./nursery.js?v=20261226-winter-art').then((n) => n.buddyLook?.(ownerId)).then((bl) => { if (bl && s.strip.isConnected) addBuddy(bl); }).catch(() => {});
     // building: tap the ground to place; tap a built piece for Move / Put away. Anyone may tap a piece to play with it.
     s.strip.addEventListener('click', (e) => {
       const it = e.target.closest('[data-bi]');
