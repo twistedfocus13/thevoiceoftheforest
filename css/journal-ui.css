@@ -519,14 +519,14 @@ html[data-theme="winter"] img[src$="banners/home.jpg"] {content:url("../assets/w
 html[data-theme="winter"] img[src$="banners/guilds.jpg"] {content:url("../assets/winter/guilds.webp");image-rendering:auto}
 html[data-theme="winter"] img[src$="banners/items.jpg"] {content:url("../assets/winter/items.webp");image-rendering:auto}
 html[data-theme="winter"] img[src$="banners/messhall.jpg"] {content:url("../assets/winter/messhall.webp");image-rendering:auto}
-html[data-theme="winter"] img[src$="banners/guild_shop_hd.jpg"] {content:url("../assets/winter/guild_shop_hd.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/guild_shop_hd.jpg"] {content:url("../assets/winter/guild_shop_native.webp");image-rendering:auto}
 html[data-theme="winter"] img[src$="banners/chapter_0.jpg"] {content:url("../assets/winter/chapter_0.webp");image-rendering:auto}
 html[data-theme="winter"] img[src$="banners/items_orbs.jpg"] {content:url("../assets/winter/items_orbs.webp");image-rendering:auto}
 html[data-theme="winter"] img[src$="banners/items_treasure.jpg"] {content:url("../assets/winter/items_treasure.webp");image-rendering:auto}
 html[data-theme="winter"] .tv-home .tv-widget[data-widget="characters"] {--widget-art:url("../assets/winter/messhall.webp")!important}
 html[data-theme="winter"] .tv-home .tv-widget[data-widget="guild"] {--widget-art:url("../assets/winter/guilds.webp")!important}
 html[data-theme="winter"] .tv-home .tv-widget[data-widget="vault"] {--widget-art:url("../assets/winter/items_treasure.webp")!important}
-html[data-theme="winter"] .tv-home .tv-widget[data-widget="shop"] {--widget-art:url("../assets/winter/guild_shop_hd.webp")!important}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="shop"] {--widget-art:url("../assets/winter/guild_shop_native.webp")!important}
 html[data-theme="winter"] .tv-home .tv-widget[data-widget="gym"] {--widget-art:url("../assets/winter/woodland_trail.webp")!important}
 html[data-theme="winter"] .tv-home .tv-widget[data-widget="bases"] {--widget-art:url("../assets/winter/woodland_mossy.webp")!important}
 
@@ -570,7 +570,7 @@ html[data-theme="winter"] img[src$="banners/how_to_play.jpg"] {content:url("../a
 html[data-theme="winter"] img[src$="banners/new_character.jpg"] {content:url("../assets/winter/new_character.webp");image-rendering:auto}
 html[data-theme="winter"] img[src$="banners/team_meanies.jpg"] {content:url("../assets/winter/team_meanies.webp");image-rendering:auto}
 html[data-theme="winter"] img[src$="banners/team_skull.jpg"] {content:url("../assets/winter/team_skull.webp");image-rendering:auto}
-html[data-theme="winter"] img[src$="banners/guild_shop.jpg"] {content:url("../assets/winter/guild_shop.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/guild_shop.jpg"] {content:url("../assets/winter/guild_shop_native.webp");image-rendering:auto}
 html[data-theme="winter"] .fzs-cube.pic[style*="woodland_guild_inside.jpg"] {background-image:url("../assets/winter/woodland_guild_inside.webp")!important}
 html[data-theme="winter"] .tv-home .tv-widget[data-widget="rules"] {--widget-art:url("../assets/winter/woodland_guild_inside.webp")!important}
 html[data-theme="winter"] .tv-home .tv-widget[data-widget="merchant"] {--widget-art:url("../assets/winter/caravan_table.webp")!important}
@@ -598,3 +598,18 @@ html[data-theme="winter"] :is(#main .hero:not(:has(.over)),.navtile-head)::after
   border-radius:inherit;
 }
 html[data-theme="winter"] .fz-room-sheet .fzs-cube.pic:not(.locked)::before {mask-image:none;opacity:.5}
+
+/* Full-size artwork must not be a stretched overview tile. The separately rendered
+   shop painting is native 1448×1086. The caravan uses its sharp original 1100×825
+   interactive art at native dimensions; the winter scene stays on its map tile. */
+html[data-theme="winter"] .mc-stage {max-inline-size:1100px;margin-inline:auto;isolation:isolate;}
+html[data-theme="winter"] .mc-stage > img[src$="merchant/caravan_table.jpg"] {content:normal;image-rendering:auto;}
+html[data-theme="winter"] .mc-stage::after {
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  border-radius:8px;background:var(--frost-window);opacity:.7;
+  mask-image:linear-gradient(90deg,#000,transparent 19%,transparent 81%,#000),
+             linear-gradient(0deg,#000,transparent 19%,transparent 81%,#000);
+  mask-composite:add;
+}
+html[data-theme="winter"] .mc-stage :is(.mc-mat,.mc-plate){z-index:2}
+html[data-theme="winter"] .hero.banner:has(img[src$="banners/guild_shop_hd.jpg"]){max-inline-size:1448px;margin-inline:auto;}
