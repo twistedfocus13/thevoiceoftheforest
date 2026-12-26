@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {groundBounds,groundPoint,stepProgress,poseTop,depthFor,frameStops,canopyRoute,canopyPoints,canopyRoom,nearestPoint} from '../js/scene-motion.js';
+import {groundBounds,groundPoint,stepProgress,poseTop,depthFor,frameStops,canopyRoute,canopyPoints,canopyRoom,nearestPoint,fitMapCell} from '../js/scene-motion.js';
 const room={x:15,y:30,w:160,h:180,floor:.35}, w=42,h=44,foot=37;
 const g=groundBounds(room,w,h,foot);
 assert.deepEqual(groundPoint(room,w,h,foot,999,999),[g.maxX,g.maxY]);
@@ -25,3 +25,12 @@ assert.deepEqual(canopyRoute(13,7),[13,12,11,10,9,8,2,3,4,5,6,7]);
 const pts=canopyPoints(canopy,40,42,38);assert.equal(nearestPoint(pts,...pts[5]),5);
 assert.ok(pts.every(([x,y])=>x>=0&&y>=0&&x+40<=560&&y+38<=560));
 console.log('PASS: actual Woodland artwork path, route graph, and bounded anchors');
+
+// Previously the 96 px floor cropped the central and right-side room cards.
+for (const [width,height,rows] of [[273,Infinity,5.5],[343,Infinity,5.5],[416,592,5.5],[260,372,5.5],[560,802,5.5],[416,592,6.75]]) {
+  const c=fitMapCell(width,height,rows);
+  assert.ok(4*c<=width-4);
+  if(Number.isFinite(height))assert.ok(rows*c<=height-14);
+  assert.ok(c>0);
+}
+console.log('PASS: entire square map fits narrow phone, crop, TV split and seasonal rows');

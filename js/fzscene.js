@@ -9,7 +9,7 @@
 import { loadIndex } from './effects.js?v=6b0c6791';
 import { esc } from './util.js?v=6b0c6791';
 import { currentWeather, wxFxHTML } from './weather.js?v=6b0c6791';
-import { groundBounds, groundPoint, stepProgress, poseTop, depthFor, frameStops, canopyRoom, canopyPoints, nearestPoint, canopyRoute } from './scene-motion.js?v=20261226';
+import { groundBounds, groundPoint, stepProgress, poseTop, depthFor, frameStops, canopyRoom, canopyPoints, nearestPoint, canopyRoute, fitMapCell } from './scene-motion.js?v=20261226';
 
 const RAW = 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/';
 const ROW = { down: 0, right: 2, up: 4, left: 6 };
@@ -147,12 +147,13 @@ export async function mountFzScene(box, cubes, mapId = '', solo = '') {
     const size = box.clientWidth || 340; S = size >= 600 ? 2.5 : size >= 330 ? 2 : 1.5; W = size; H = size;   // her ask 10-29: smaller sprites in the zoomed-in window
     rooms = [{ key: cubes[0].key, name: '', img: solo, x: 0, y: 0, w: size, h: size, floor: cubes[0].floor, mons: await withMons(cubes[0]) }];
     if (!active()) return;
-  } else if (map) { // a grid of map squares; the cell size fits the screen (min 96px, up to 270px so it fills a computer screen too)
-    // her ask 11-08 (TV): the map stretches to fill its whole box (squares become rectangles so no green strip is left under it)
+  } else if (map) { // fit the entire map, including both side strips
     const tvBox = box.classList.contains('tv-fz') ? box : box.closest('.tv-fz');
-    const cell = tvBox ? Math.max(96, Math.floor(((box.clientWidth || 380) - 4) / 4)) : Math.max(96, Math.min(270, Math.floor(((box.clientWidth || 380) - 4) / 4)));
+    const fixedTV = !!tvBox && matchMedia('(min-width: 1001px)').matches;
     const rowsN = Math.max(...map.map(([, , r, , span = 1]) => r + (Array.isArray(span) ? span[1] : span)));
-    const cellH = tvBox && tvBox.clientHeight > 100 ? Math.min(cell * 1.6, Math.max(cell * 0.7, Math.floor((tvBox.clientHeight - 14) / rowsN))) : cell;
+    const cell = fitMapCell(tvBox?.clientWidth || box.clientWidth || 380,
+      fixedTV && tvBox.clientHeight > 14 ? tvBox.clientHeight : tvBox ? Math.max(160, window.innerHeight - 128) : Infinity, rowsN, tvBox ? Infinity : 270);
+    const cellH = cell; // never crop/stretch the center illustration or its ground path
     S = Math.min(cell, cellH) < 120 ? 1.5 : 2;
     rooms = [];
     for (const [key, img, r, c, span = 1, label] of map) {
@@ -172,6 +173,28 @@ export async function mountFzScene(box, cubes, mapId = '', solo = '') {
   box.innerHTML = `<div class="fzs-strip ${map ? 'fzs-map' : ''}" style="width:${W}px;height:${H}px">${rooms.map((r) => `<div class="fzs-cube ${r.img ? 'pic' : ''} ${r.name ? 'has-info' : ''} ${r.locked ? 'locked' : ''}" data-key="${esc(r.key || '')}" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;${r.img ? `background-image:url(${r.img}?v=6b0c6791)` : ''}">${r.locked ? '<span class="fzs-lock">🔒</span>' : ''}${r.name ? `<span class="fzs-cube-nm${!/\s/.test(r.name) && r.name.length > 9 ? ' nm-long' : ''}">${r.locked ? '🔒 ' : ''}${esc(r.name)}</span>` : ''}</div>`).join('')}</div>`;
   box.classList.add('ready', solo ? 'solo' : map ? 'map' : 'row'); box.style.setProperty('--fzh', H + 14 + 'px');
   const strip = box.firstChild;
+  // If surrounding cards or the viewport change while sprites are loading, re-fit
+  // the complete strip without resetting actors, hitboxes or the current room.
+  // CSS zoom scales the actual layout and hit targets along with its artwork.
+  let fitObserver;
+  if (map) {
+    const panel = box.closest('.tv-fz');
+    const fit = () => {
+      if (!strip.isConnected) return;
+      const fixed = panel && matchMedia('(min-width: 1001px)').matches;
+      const availableW = panel?.clientWidth || box.clientWidth || W;
+      const availableH = fixed && panel.clientHeight > 14 ? panel.clientHeight : panel ? Math.max(160, window.innerHeight - 128) : Infinity;
+      const scale = Math.min(1, (availableW - 4) / W, (availableH - 14) / H);
+      const z = Math.max(.01,scale);
+      strip.style.zoom = String(z);
+      box.style.setProperty('--fzh', Math.ceil((H + 14) * z) + 'px');
+    };
+    fit();
+    if (typeof ResizeObserver === 'function') {
+      fitObserver = new ResizeObserver(fit);
+      fitObserver.observe(panel || box);
+    }
+  }
   // her ask 11-01: the Friend Zone and bases follow the weather and the time of day, like the nursery
   skyFx(strip);
   // Foreground copy of the artist's existing canopy roof. Only actors whose
@@ -203,7 +226,7 @@ export async function mountFzScene(box, cubes, mapId = '', solo = '') {
   document.addEventListener('visibilitychange', syncPaused);
   function dispose() {
     if (disposed) return; disposed = true;
-    observer?.disconnect(); document.removeEventListener('visibilitychange', syncPaused);
+    observer?.disconnect(); fitObserver?.disconnect(); document.removeEventListener('visibilitychange', syncPaused);
     if (raf) cancelAnimationFrame(raf); raf = 0;
     for (const [,move] of moves) move.resolve(); moves.clear();
   }
