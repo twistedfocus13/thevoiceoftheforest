@@ -782,6 +782,6 @@ html[data-theme="winter"] .guildbox .win.tight {
 }
 html[data-theme="winter"] .guildbox .win .who {color:#37647d}
 html[data-theme="winter"] .guildbox .nextrank {background:#f4faffdb;border:1px solid #b7d2e2;color:#2d526d}
-html[data-theme="winter"] img[src$="headers/wigglytuff_guild.png"] {content:url("../assets/winter/training_gym_native.webp");image-rendering:auto}
-html[data-theme="winter"] .tv-home .tv-widget[data-widget="gym"] {--widget-art:url("../assets/winter/training_gym_native.webp")!important}
+html[data-theme="winter"] img[src$="headers/wigglytuff_guild.png"] {content:url("../assets/winter/training_gym_native.webp?v=flat-grate");image-rendering:auto}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="gym"] {--widget-art:url("../assets/winter/training_gym_native.webp?v=flat-grate")!important}
 html[data-theme="winter"] .hero.banner:has(img[src$="headers/wigglytuff_guild.png"]) {max-inline-size:2172px;margin-inline:auto}

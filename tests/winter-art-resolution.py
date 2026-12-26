@@ -16,12 +16,12 @@ for path in assets.rglob("*"):
 assert not missing, missing
 assert "emo: ['Normal', 'Sad']" in Path("js/nursery.js").read_text()
 for ref in set(re.findall(r'url\(["\']?\.\./(assets/winter/[^"\')]+)', css)):
-    assert Path(ref).is_file(), ref
+    assert Path(ref.split("?")[0]).is_file(), ref
 for name in ["guilds_native.webp","training_gym_native.webp"]:
     with Image.open(assets/"winter"/name) as im:
         assert im.width>=1920 and im.height>=640 and abs(im.width/im.height-3)<.02,(name,im.size)
 assert 'content:url("../assets/winter/guilds_native.webp")' in css
-assert 'content:url("../assets/winter/training_gym_native.webp")' in css
+assert 'content:url("../assets/winter/training_gym_native.webp?v=flat-grate")' in css
 assert 'max-inline-size:960px;margin-inline:auto' in css
 assert 'border-image:none;border-radius:11px' in css
 print(f"PASS: {decoded} raster assets decode, {len(blanks)} known unused Bonsly expressions, winter CSS references and native banner sizes.")
