@@ -737,3 +737,51 @@ html[data-theme="winter"] .hero.banner:has(img[src$="banners/guild_shop_hd.jpg"]
  body:not([data-tv]) #main:has(> .section-title > #shopsell) > .pokebar span{font-size:10px;line-height:1.2;overflow-wrap:anywhere;}
  body:not([data-tv]) #main:has(> .section-title > #shopsell) > .pokebar b{font:700 15px/1.3 var(--sans);}
 }
+
+/* Native artwork scale: reserve the wide screen for truly wide paintings and
+   cap the earlier compact seasonal art instead of inflating its pixels. */
+html[data-theme="winter"] img[src$="banners/guilds.jpg"] {content:url("../assets/winter/guilds_native.webp");image-rendering:auto}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="guild"],
+html[data-theme="winter"] .tv-home .tv-chapter-widget {--widget-art:url("../assets/winter/guilds_native.webp")!important}
+html[data-theme="winter"] #main > .hero:has(img[src$="banners/guilds.jpg"]) {
+  max-inline-size:2172px;margin-inline:auto;
+}
+html[data-theme="winter"] #main > .hero:has(img[src$="banners/guilds.jpg"]) img {
+  height:clamp(130px,19vw,280px);object-position:center 47%;
+}
+html[data-theme="winter"] #main > .hero:has(img:is([src$="banners/home.jpg"],[src$="banners/items.jpg"],[src$="banners/messhall.jpg"],[src$="banners/chapter_0.jpg"],[src$="banners/items_orbs.jpg"],[src$="banners/items_treasure.jpg"],[src$="banners/how_to_play.jpg"],[src$="banners/new_character.jpg"],[src$="banners/team_meanies.jpg"],[src$="banners/team_skull.jpg"])) {
+  max-inline-size:960px;margin-inline:auto;
+}
+/* Winter guild rank panels keep their rank identity, but match the icy journal.
+   Do not apply color changes to the other themes or alter rank point logic. */
+html[data-theme="winter"] .card.guildbox {
+  --rank-edge:#92a9bc;
+  position:relative;isolation:isolate;
+  background:linear-gradient(150deg,#e9f8fff5,#cbe5f3f0 66%,#e8f8fff5);
+  background-blend-mode:normal;
+  border:1px solid #9bbdd3;
+  box-shadow:0 2px 0 #9abacf,0 5px 16px #1d496319;
+}
+html[data-theme="winter"] .card.guildbox.rk-2 {--rank-edge:#b28b58}
+html[data-theme="winter"] .card.guildbox.rk-3 {--rank-edge:#ba875d}
+html[data-theme="winter"] .card.guildbox.rk-4 {--rank-edge:#8cabc9}
+html[data-theme="winter"] .card.guildbox.rk-5 {--rank-edge:#c3a355}
+html[data-theme="winter"] .card.guildbox.rk-6 {--rank-edge:#5ca7cb}
+html[data-theme="winter"] .card.guildbox.rk-7 {--rank-edge:#6f83c6}
+html[data-theme="winter"] .card.guildbox::before {
+  content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:var(--frost-window);opacity:.65;
+  mask-image:linear-gradient(90deg,#000,transparent 24%,transparent 76%,#000);
+}
+html[data-theme="winter"] .guildbox h3 {color:#1c3b56;text-shadow:none;letter-spacing:.03em;}
+html[data-theme="winter"] .guildbox .win.tight {
+  color:#19374c;border:2px solid var(--rank-edge);border-image:none;border-radius:11px;
+  background:linear-gradient(155deg,#f6fcfff5,#d9eff9e8);
+  box-shadow:inset 0 0 0 3px #ffffff96,0 1px 3px #527b9724;
+  padding:10px 12px;line-height:1.47;overflow-wrap:anywhere;image-rendering:auto;
+}
+html[data-theme="winter"] .guildbox .win .who {color:#37647d}
+html[data-theme="winter"] .guildbox .nextrank {background:#f4faffdb;border:1px solid #b7d2e2;color:#2d526d}
+html[data-theme="winter"] img[src$="headers/wigglytuff_guild.png"] {content:url("../assets/winter/training_gym_native.webp");image-rendering:auto}
+html[data-theme="winter"] .tv-home .tv-widget[data-widget="gym"] {--widget-art:url("../assets/winter/training_gym_native.webp")!important}
+html[data-theme="winter"] .hero.banner:has(img[src$="headers/wigglytuff_guild.png"]) {max-inline-size:2172px;margin-inline:auto}
