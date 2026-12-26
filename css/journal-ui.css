@@ -521,7 +521,7 @@ html[data-theme="winter"] img[src$="banners/items.jpg"] {content:url("../assets/
 html[data-theme="winter"] img[src$="banners/messhall.jpg"] {content:url("../assets/winter/messhall.webp");image-rendering:auto}
 html[data-theme="winter"] img[src$="banners/guild_shop_hd.jpg"] {content:url("../assets/winter/guild_shop_native.webp");image-rendering:auto}
 html[data-theme="winter"] img[src$="banners/chapter_0.jpg"] {content:url("../assets/winter/chapter_0.webp");image-rendering:auto}
-html[data-theme="winter"] img[src$="banners/items_orbs.jpg"] {content:url("../assets/winter/items_orbs.webp");image-rendering:auto}
+html[data-theme="winter"] img[src$="banners/items_orbs.jpg"] {content:url("../assets/winter/items_orbs_native.webp");image-rendering:auto}
 html[data-theme="winter"] img[src$="banners/items_treasure.jpg"] {content:url("../assets/winter/items_treasure.webp");image-rendering:auto}
 html[data-theme="winter"] .tv-home .tv-widget[data-widget="characters"] {--widget-art:url("../assets/winter/messhall.webp")!important}
 html[data-theme="winter"] .tv-home .tv-widget[data-widget="guild"] {--widget-art:url("../assets/winter/guilds.webp")!important}
@@ -813,4 +813,20 @@ html[data-theme="winter"] #main .hero:has(img:is([src$="banners/guilds.jpg"],[sr
 html[data-theme="winter"] body[data-page-hidden] #main .hero::before {animation-play-state:paused!important;}
 @media(prefers-reduced-motion:reduce) {
  html[data-theme="winter"] #main .hero::before {animation:none!important;}
+}
+
+/* Games: show the complete orb painting at its native aspect ratio, not a cover-cropped strip.
+   Limit the banner by viewport height so short or zoomed landscape screens retain game cards. */
+html[data-theme="winter"] #main > .hero:has(> img[src$="banners/items_orbs.jpg"]) {
+  inline-size:min(100%,2172px,114dvh);max-inline-size:100%;margin-inline:auto;
+}
+html[data-theme="winter"] #main > .hero:has(> img[src$="banners/items_orbs.jpg"]) > img.hdr {
+  width:100%;height:auto;aspect-ratio:3 / 1;object-fit:contain;image-rendering:auto;
+}
+html[data-theme="winter"] #main > .hero:has(> img[src$="banners/items_orbs.jpg"])::after {
+  opacity:.47;mask-image:linear-gradient(90deg,#000,transparent 12%,transparent 88%,#000),linear-gradient(0deg,#000,transparent 9%,transparent 91%,#000);
+}
+
+@media (min-width:720px) and (max-height:700px) {
+  html[data-theme="winter"] #main > .hero:has(> img[src$="banners/items_orbs.jpg"]) {inline-size:min(100%,96dvh);}
 }
