@@ -654,13 +654,14 @@ html[data-theme="winter"] .hero.banner:has(img[src$="banners/guild_shop_hd.jpg"]
   }
   #main:has(> .section-title > #shopsell) > .row:first-child { grid-column:1 / -1; grid-row:1; margin-block:0!important;}
   #main:has(> .section-title > #shopsell) > .pokebar {grid-column:1 / -1;grid-row:2;margin-block:0;}
-  #main:has(> .section-title > #shopsell) > .hero.banner {grid-column:1;grid-row:3 / 7;position:sticky;top:8px;}
+  #main:has(> .section-title > #shopsell) > .hero.banner {grid-column:1;grid-row:3 / 7;position:relative;top:auto;}
   #main:has(> .section-title > #shopsell) > .hero.banner img.hdr.whole { max-height:clamp(210px,calc(100dvh - 165px),720px); }
   #main:has(> .section-title > #shopsell) > .section-title:has(#shopsell) {grid-column:2;grid-row:3;}
   #main:has(> .section-title > #shopsell) > .section-title:has(#shopsell) + .card {grid-column:2;grid-row:4;}
   #main:has(> .section-title > #shopsell) > .section-title:has(#shopsell) + .card + .section-title {grid-column:2;grid-row:5;}
   #main:has(> .section-title > #shopsell) > .section-title:has(#shopsell) + .card + .section-title + .card {grid-column:2;grid-row:6;}
-  #main:has(> .section-title > #shopsell) > .section-title:has(+ .shopchat),#main:has(> .section-title > #shopsell) > .shopchat{grid-column:1 / -1;}
+  #main:has(> .section-title > #shopsell) > .section-title:has(+ .shopchat){grid-column:1 / -1;grid-row:7;}
+  #main:has(> .section-title > #shopsell) > .shopchat{grid-column:1 / -1;grid-row:8;}
   #main:has(> .section-title > #shopsell) > .section-title:has(#shopsell) + .card .shop-grid {
     max-height:clamp(108px,calc((100dvh - 255px)*.52),370px)!important;overflow-y:auto;
   }
