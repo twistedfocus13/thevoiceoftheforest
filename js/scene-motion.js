@@ -56,10 +56,10 @@ export function canopyRoute(from,to) {
   return [from];
 }
 
-// The map is a four-cell-wide artwork grid. Fit the actual available panel,
+// The map is an artwork grid with a configurable number of columns. Fit the actual available panel,
 // not a fixed 96 px minimum; square cells retain the authored path geometry.
-export function fitMapCell(width, height, rows, max = Infinity) {
-  const w = Math.max(0, (width - 4) / 4);
+export function fitMapCell(width, height, rows, max = Infinity, cols = 4) {
+  const w = Math.max(0, (width - 4) / cols);
   const h = Number.isFinite(height) ? Math.max(0, (height - 14) / rows) : Infinity;
   return Math.max(1, Math.floor(Math.min(w, h, max)));
 }

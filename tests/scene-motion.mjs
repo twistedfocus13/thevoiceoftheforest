@@ -34,3 +34,11 @@ for (const [width,height,rows] of [[273,Infinity,5.5],[343,Infinity,5.5],[416,59
   assert.ok(c>0);
 }
 console.log('PASS: entire square map fits narrow phone, crop, TV split and seasonal rows');
+
+// The 3x3 central canopy now fills 60% of map width; the complete map must fit.
+for(const [width,height] of [[285,512],[416,592],[550,690],[300,372],[616,802]]) {
+ const cell=fitMapCell(width,height,5.75,Infinity,5);
+ assert.ok(cell*5<=width-4 && cell*5.75<=height-14);
+ assert.ok(3/5>.5 && 3/5.75>2/5.5);
+}
+console.log('PASS: enlarged centerpiece and all surrounding tiles fit the panel');

@@ -13,22 +13,23 @@ import { groundBounds, groundPoint, stepProgress, poseTop, depthFor, frameStops,
 
 const RAW = 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/';
 const ROW = { down: 0, right: 2, up: 4, left: 6 };
-// her Woodland Base map (10-29): [spot key ('' = scenery, 'camp' = the camp itself), picture, row, col, size in cells (or
-// [width, height]), name shown on the square if not the spot's own]. The 6 camp spots have pictures made from their
-// descriptions; the guild is her treehouse (tap it: ZOOM_PICS shows its cozy inside), a medium square in a band on
-// top between two strips of forest; Woodland Base (the canopy) is the big 2x2 square in the middle (swapped at her ask 10-29); the rest is cut from her map at full size
+// Woodland Base: keep the canopy square as the dominant focal point. The guild
+// and chapter entrances frame it, with compact service and habitat cards on each side.
+// [key, picture, row, column, span (or [width,height]), optional label]
 const WB = 'assets/friendzone/woodland_';
 export const MAPS = {
-  'woodland-base': [['chapter-5-7-8', WB + 'band_l.jpg', 0, 0, [1.25, 1.5]], ['gravity-falls-guild', WB + 'guild.jpg', 0, 1.25, 1.5], ['my-base', WB + 'band_r.jpg', 0, 2.75, [1.25, 1.5]],
-    ['chapter-3-4-9', WB + 'c_tl.jpg', 1.5, 0], ['acorn-grove', WB + 'acorn.jpg', 1.5, 1], ['watcher-s-grove', WB + 'watcher.jpg', 1.5, 2], ['cafe', WB + 'c_tr.jpg', 1.5, 3, 1, '⛺ Shelter Patch-Up'],
-    ['fernshade-camp', WB + 'fernshade.jpg', 2.5, 0], ['camp', WB + 'camp.jpg', 2.5, 1, 2, 'Woodland Base'], ['staff', WB + 'staff.jpg', 2.5, 3],
-    ['mossy-hollow', WB + 'mossy.jpg', 3.5, 0], ['miltankshake', WB + 'miltankshack.jpg', 3.5, 3, 1, 'Miltankshack'],
-    ['chapter-2', WB + 'c_bl.jpg', 4.5, 0], ['hearthstone-circle', WB + 'hearth.jpg', 4.5, 1], ['mushroom-rest', WB + 'mushroom.jpg', 4.5, 2], ['chapter-6', WB + 'c_br.jpg', 4.5, 3]],
+  'woodland-base': [
+    ['chapter-5-7-8', WB + 'band_l.jpg', 0, 0, 1.25], ['gravity-falls-guild', WB + 'guild.jpg', 0, 1.25, [2.5,1.25]], ['my-base', WB + 'band_r.jpg', 0, 3.75, 1.25],
+    ['chapter-3-4-9', WB + 'c_tl.jpg', 1.25, 0], ['camp', WB + 'camp.jpg', 1.25, 1, 3, 'Woodland Base'], ['cafe', WB + 'c_tr.jpg', 1.25, 4, 1, '⛺ Shelter Patch-Up'],
+    ['fernshade-camp', WB + 'fernshade.jpg', 2.25, 0], ['staff', WB + 'staff.jpg', 2.25, 4],
+    ['mossy-hollow', WB + 'mossy.jpg', 3.25, 0], ['miltankshake', WB + 'miltankshack.jpg', 3.25, 4, 1, 'Miltankshack'],
+    ['acorn-grove', WB + 'acorn.jpg', 4.25, 0, [1.5,.75]], ['hearthstone-circle', WB + 'hearth.jpg', 4.25, 1.5, [2,.75]], ['watcher-s-grove', WB + 'watcher.jpg', 4.25, 3.5, [1.5,.75]],
+    ['chapter-2', WB + 'c_bl.jpg', 5, 0, [1.5,.75]], ['mushroom-rest', WB + 'mushroom.jpg', 5, 1.5, [2,.75]], ['chapter-6', WB + 'c_br.jpg', 5, 3.5, [1.5,.75]],
+  ],
 };
-// the fall event (September to November): the Harvest Feast clearing, a wide square along the bottom of Woodland Base
-// (tap it: js/fallfeast.js). ?fall=1 in the address shows it any time (for trying it out).
+// Autumn event stays a full-width row under the redesigned map.
 export const FALL_ON = () => [8, 9, 10].includes(new Date().getMonth()) || /[?&]fall=1/.test(location.search);
-if (FALL_ON()) MAPS['woodland-base'].push(['harvest-clearing', 'assets/fall/clearing_sq.png', 5.5, 0, [4, 1.25], '🍂 Harvest Feast']);
+if (FALL_ON()) MAPS['woodland-base'].push(['harvest-clearing', 'assets/fall/clearing_sq.png', 5.75, 0, [5, 1.25], '🍂 Harvest Feast']);
 // her ask 11-01: 'my-base' (the forest square right of the Guild) is each player's own base from Beginner rank (mybase.js)
 // a square that zooms in to a different picture than the one on the map
 export const ZOOM_PICS = { 'gravity-falls-guild': WB + 'guild_inside.jpg' };
@@ -151,17 +152,18 @@ export async function mountFzScene(box, cubes, mapId = '', solo = '') {
     const tvBox = box.classList.contains('tv-fz') ? box : box.closest('.tv-fz');
     const fixedTV = !!tvBox && matchMedia('(min-width: 1001px)').matches;
     const rowsN = Math.max(...map.map(([, , r, , span = 1]) => r + (Array.isArray(span) ? span[1] : span)));
+    const colsN = Math.max(...map.map(([, , , c, span = 1]) => c + (Array.isArray(span) ? span[0] : span)));
     const cell = fitMapCell(tvBox?.clientWidth || box.clientWidth || 380,
-      fixedTV && tvBox.clientHeight > 14 ? tvBox.clientHeight : tvBox ? Math.max(160, window.innerHeight - 128) : Infinity, rowsN, tvBox ? Infinity : 270);
+      fixedTV && tvBox.clientHeight > 14 ? tvBox.clientHeight : tvBox ? Math.max(160, window.innerHeight - 128) : Infinity, rowsN, tvBox ? Infinity : 270, colsN);
     const cellH = cell; // never crop/stretch the center illustration or its ground path
     S = Math.min(cell, cellH) < 120 ? 1.5 : 2;
     rooms = [];
     for (const [key, img, r, c, span = 1, label] of map) {
       const cube = cubes.find((x) => x.key === key); const [sw, sh] = Array.isArray(span) ? span : [span, span];
-      rooms.push({ key, name: label || cube?.name || '', img, locked: !!cube?.locked, x: Math.round(c * cell), y: Math.round(r * cellH), w: Math.round(sw * cell), h: Math.round(sh * cellH), mons: cube ? await withMons(cube) : [] });
+      rooms.push({ key, name: label || cube?.name || '', img, locked: !!cube?.locked, x: Math.round(c * cell), y: Math.round(r * cellH), w: Math.round((c + sw) * cell) - Math.round(c * cell), h: Math.round((r + sh) * cellH) - Math.round(r * cellH), mons: cube ? await withMons(cube) : [] });
       if (!active()) return;
     }
-    W = 4 * cell; H = Math.max(...rooms.map((x) => x.y + x.h));
+    W = Math.round(colsN * cell); H = Math.max(...rooms.map((x) => x.y + x.h));
   } else { // a row of cube rooms
     S = 2; rooms = []; let i = 0;
     for (const c of cubes) { const mons = await withMons(c); if (!active()) return; if (mons.length) rooms.push({ key: c.key, name: c.name, x: i++ * 190, y: 0, w: 186, h: 196, mons }); }

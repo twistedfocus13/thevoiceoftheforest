@@ -138,7 +138,7 @@ body:not([data-tv]) .tv-home {
 /* TV dashboard: give the map its own generous middle column, with no min-content
    expansion from surrounding tile labels.  The complete map is fitted in JS. */
 @media (min-width:1001px) {
-  .tv-home { grid-template-columns:minmax(0,1fr) minmax(0,min(53%,max(40%,calc(var(--tvmid)*.76)))) minmax(0,1fr); }
+  .tv-home { grid-template-columns:minmax(0,1fr) minmax(0,min(61%,max(46%,calc(var(--tvmid)*.90)))) minmax(0,1fr); }
   .tv-home .tv-mid,.tv-home .tv-col,.tv-home .tv-fz { min-width:0; }
   .tv-home .tv-col { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .tv-home .tv-col .tv-tile { padding:6px; }
@@ -165,7 +165,7 @@ body:not([data-tv]) .tv-home {
   .tv-mini small { grid-column:1; }
 }
 @media (min-width:1001px) and (max-height:650px) {
-  .tv-home { grid-template-columns:minmax(0,1fr) minmax(0,min(53%,calc(var(--tvmid)*.76 + 16px))) minmax(0,1fr); }
+  .tv-home { grid-template-columns:minmax(0,1fr) minmax(0,min(61%,calc(var(--tvmid)*.90 + 16px))) minmax(0,1fr); }
   .tv-home .tv-guild { justify-content:flex-start; gap:3px; }
   .tv-home .tv-guild .tv-patron,.tv-home .tv-guild .tv-minis { position:static; width:100%; box-sizing:border-box; }
   .tv-home .tv-guild .tv-patron { padding:2px 4px; font-size:11px; }
@@ -175,3 +175,12 @@ body:not([data-tv]) .tv-home {
   .tv-home .tv-guild .tv-mini { padding:2px 5px; font-size:10px; grid-template-columns:minmax(0,1fr) auto auto; gap:4px; }
   .tv-home .tv-guild .tv-mini small { grid-column:auto; }
 }
+
+/* Make the outer dashboard controls subordinate to the map, while bank cards
+   get the extra vertical room their nested controls need. */
+@media (min-width:1001px) {
+  .tv-home .tv-col { grid-template-rows:minmax(0,.8fr) minmax(0,1.35fr) minmax(0,.85fr); }
+  .tv-home .tv-col .tv-tile.wide { gap:4px; }
+  .tv-home .tv-fz .fz-scene.ready.map { transition:none; }
+}
+.fzs-map .fzs-cube[data-key="camp"] .fzs-cube-nm { font-size:clamp(11px,5.6cqw,17px); padding:2px 6px; }
