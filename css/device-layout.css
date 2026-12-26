@@ -1,0 +1,16 @@
+/* Narrow phone layout: keep full labels and controls inside the character card. */
+@media (max-width: 420px) {
+  .mv-act { grid-template-columns: minmax(0, 1fr); }
+  .mv-act > .pane, .mv-act .pane-body { min-width: 0; }
+  .mv-act .mind.defs { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .mv-act .react-row .btn { flex: 1 1 auto; min-width: 0; }
+  .mv-act .actions { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+  body[data-sheetonly] .mv-act .moves { grid-template-columns: minmax(0, 1fr) !important; }
+  .top-in { gap: 3px; padding-block: 5px; }
+  .tabs a { padding-block: 7px 6px; }
+  .hotbar { padding-block: 4px 6px; }
+}
+/* Short windows: prevent a multi-row header from consuming the play area. */
+@media (max-width: 759px) and (max-height: 680px) { .top { position: relative; } }
+/* Pause decorative leaves while the page is hidden; keep game timing intact. */
+body[data-page-hidden] .leaffall *, body[data-page-hidden] .fz-sky * { animation-play-state: paused !important; }

@@ -102,6 +102,12 @@ function statusChip() {
   const live = !!store.get('session/live');
   if (s.mode === 'shared') { el.textContent = `Table ${code} · ${!s.connected ? 'connecting…' : live ? 'live' : 'not live'}`; el.classList.toggle('live', s.connected && live); }
   else { el.textContent = `Table ${code} · this device`; el.classList.remove('live'); }
+  if (s.error) {
+    el.textContent = s.error.startsWith('Saving') ? '⏳ Saving…' : '⚠ Save issue';
+    el.classList.remove('live');
+  }
+  el.title = s.error || `Table ${code}`;
+  el.setAttribute('aria-label', s.error || el.textContent);
 }
 
 async function route() {
@@ -122,11 +128,11 @@ async function route() {
 let pending = false, stale = false;
 const LIVE = ['join', 'play', 'gm', 'guild', 'merchant', 'shop', 'gym', 'vault', 'friends'];
 store.subscribe(() => {
-  statusChip(); updateHotbar();
   if (pending) return;
   pending = true;
   requestAnimationFrame(() => {
     pending = false;
+    statusChip(); updateHotbar();
     const a = document.activeElement;
     const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT') && main.contains(a);
     if (document.querySelector('.sheet-bg')) { stale = true; return; }   // a modal is open; catch up when it closes
@@ -173,3 +179,8 @@ async function weatherLoop() {
 }
 setInterval(weatherLoop, 5 * 60e3);
 setTimeout(weatherLoop, 8000);
+
+// Decorative effects are visibility-aware; active gameplay timers are unchanged.
+const syncPageVisibility = () => document.body.toggleAttribute('data-page-hidden', document.hidden);
+document.addEventListener('visibilitychange', syncPageVisibility);
+syncPageVisibility();

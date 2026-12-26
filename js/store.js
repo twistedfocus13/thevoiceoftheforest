@@ -12,6 +12,8 @@ let code = '';
 let remote = null;      // EventSource when shared
 let gmKey = null;       // CryptoKey while the GM view is unlocked
 let gm = null;          // decrypted GM data
+let tableEpoch = 0;     // invalidates work started for a previous table
+let gmEpoch = 0;        // invalidates an unlock or decrypt after lock/switch
 export const status = { mode: 'local', connected: false, error: '' };
 
 export const tableCode = () => code;
@@ -54,21 +56,32 @@ let retryTimer = null, retryWait = 2000;
 function send(method, path, body) {
   const url = dbUrl(path); const n = (latest.get(url) || 0) + 1;
   latest.set(url, n); if (method === 'PUT') retry.delete(url);
-  attempt({ url, path, method, body: JSON.stringify(body), n });
+  attempt({ url, path, method, body: JSON.stringify(body), n, table: code });
 }
 function attempt(job) {
   fetch(job.url, { method: job.method, body: job.body }).then((res) => {
     if (!res.ok && res.status >= 500) throw new Error('server');
-    if (!res.ok) { status.error = 'The shared table would not take that change.'; emit(); return; }
+    if (!res.ok) { if (job.table === code) { status.error = 'The shared table would not take that change.'; emit(); } return; }
     if (retry.get(job.url) === job) retry.delete(job.url);
     if (!retry.size) retryWait = 2000;
-    if (!retry.size && status.error) { status.error = ''; emit(); }
+    if (job.table === code && ![...retry.values()].some(j => j.table === code) && status.error) { status.error = ''; emit(); }
   }).catch(() => {
     if (job.method === 'PUT' && latest.get(job.url) !== job.n) return;   // a newer save of this spot went out already
     const old = retry.get(job.url);
-    if (job.method === 'PATCH' && old && old !== job) job = old.method === 'PATCH' ? { ...job, body: JSON.stringify({ ...JSON.parse(old.body), ...JSON.parse(job.body) }) } : { ...old, body: JSON.stringify(get(job.path) ?? null), n: latest.get(job.url) };
+    if (job.method === 'PATCH' && old && old !== job) {
+      if (old.method === 'PATCH') job = { ...job, body: JSON.stringify({ ...JSON.parse(old.body), ...JSON.parse(job.body) }) };
+      else {
+        // Merge with the failed write's own snapshot, never the currently open table.
+        let merged = JSON.parse(old.body);
+        for (const [k, v] of Object.entries(JSON.parse(job.body))) {
+          const parts = pathParts(k);
+          if (parts?.length) merged = setIn(merged, parts, v);
+        }
+        job = { ...old, body: JSON.stringify(merged), n: latest.get(job.url) };
+      }
+    }
     retry.set(job.url, job);
-    status.error = 'Saving… waiting for a connection.'; emit();
+    if (job.table === code) { status.error = 'Saving… waiting for a connection.'; emit(); }
     if (!retryTimer) retryTimer = setTimeout(flushRetries, retryWait);
     retryWait = Math.min(retryWait * 2, 30000);
   });
@@ -143,7 +156,7 @@ const bc = 'BroadcastChannel' in window ? new BroadcastChannel('dc-table') : nul
 if (bc) bc.onmessage = (e) => {
   if (e.data?.code !== code) return;
   const parts = pathParts(e.data.path); if (!parts) return;
-  tree = setIn(tree, parts, e.data.value); emit();
+  tree = setIn(tree, parts, e.data.value); persist(); emit();
 };
 
 // Resolves once the shared table's first full copy has arrived: 'empty' (a brand-new table) or 'data'.
@@ -151,7 +164,17 @@ let loadedRes = null; let loadedP = Promise.resolve('local');
 export const whenLoaded = () => loadedP;
 
 export async function open(tableCode) {
+  // Finish encrypting any accepted GM edits before changing the table identity.
+  const epoch = ++tableEpoch;
+  ++gmEpoch;
+  gmKey = null; gm = null;
+  remote?.close(); remote = null;
+  status.connected = false;
+  await gmSaveChain;
+  if (epoch !== tableEpoch) return;
   code = tableCode;
+  status.connected = false;
+  status.error = [...retry.values()].some(j => j.table === code) ? 'Saving… waiting for a connection.' : '';
   firstRemote = true;
   loadedP = new Promise((r) => { loadedRes = r; });
   remote?.close(); remote = null;
@@ -174,6 +197,7 @@ function connect() {
   remote?.close();
   const es = remote = new EventSource(dbUrl(''));
   const receive = (e, patch) => {
+    if (remote !== es) return;
     let payload;
     try { payload = JSON.parse(e.data, (k, v) => safeKey(k) ? v : undefined); }
     catch { return; }
@@ -181,8 +205,8 @@ function connect() {
   };
   es.addEventListener('put', (e) => receive(e, false));
   es.addEventListener('patch', (e) => receive(e, true));
-  es.onopen = () => { status.connected = true; if (!retry.size) status.error = ''; emit(); flushRetries(); };
-  es.onerror = () => { status.connected = false; emit(); if (es.readyState === 2 && remote === es) setTimeout(() => remote === es && connect(), 3000); };
+  es.onopen = () => { if (remote !== es) return; status.connected = true; if (![...retry.values()].some(j => j.table === code)) status.error = ''; emit(); flushRetries(); };
+  es.onerror = () => { if (remote !== es) return; status.connected = false; emit(); if (es.readyState === 2 && remote === es) setTimeout(() => remote === es && connect(), 3000); };
 }
 const revive = () => { if (status.mode !== 'shared' || !code) return; flushRetries(); if (!status.connected || remote?.readyState !== 1 || (hiddenAt && Date.now() - hiddenAt > 20e3)) connect(); hiddenAt = 0; };
 addEventListener('online', revive);
@@ -207,7 +231,7 @@ function applyRemote(payload, patch) {
   } else tree = setIn(tree, parts, data);
   if (!parts.length && tree == null) tree = {};
   persist();
-  if (gmKey && (parts[0] === 'gmEnc' || !parts.length)) loadGm().then(emit); else emit();
+  if (gmKey && (parts[0] === 'gmEnc' || !parts.length)) loadGm().then(emit).catch(() => { /* keep the last unlocked snapshot if a remote box cannot be decrypted */ }); else emit();
 }
 
 export function exportJSON() { return JSON.stringify({ app: 'dungeoncrawling', code, saved: Date.now(), tree }, null, 1); }
@@ -239,8 +263,10 @@ async function dec(key, box) {
   return JSON.parse(td.decode(pt));
 }
 async function loadGm() {
-  const box = get('gmEnc');
-  gm = box ? await dec(gmKey, box) : {};
+  const key = gmKey, epoch = gmEpoch, box = get('gmEnc');
+  if (!key) return;
+  const value = box ? await dec(key, box) : {};
+  if (key === gmKey && epoch === gmEpoch && box === get('gmEnc')) gm = value;
 }
 
 export const gmExists = () => !!get('gmEnc');
@@ -248,11 +274,17 @@ export const gmUnlocked = () => !!gmKey;
 export const gmData = () => gm;
 
 export async function gmUnlock(pass, remember) {
+  const table = code, epoch = ++gmEpoch;
+  await gmSaveChain;
   const key = await keyFor(pass);
+  if (table !== code || epoch !== gmEpoch) throw new Error('Table changed. Open the GM screen again.');
   const box = get('gmEnc');
-  if (box) { try { gm = await dec(key, box); } catch { throw new Error('Wrong GM passcode'); } }
-  else { gm = {}; set('gmEnc', await enc(key, gm)); }
-  gmKey = key;
+  let value, created;
+  if (box) { try { value = await dec(key, box); } catch { throw new Error('Wrong GM passcode'); } }
+  else { value = {}; created = await enc(key, value); }
+  if (table !== code || epoch !== gmEpoch || box !== get('gmEnc')) throw new Error('Table changed. Open the GM screen again.');
+  gm = value; gmKey = key;
+  if (created) set('gmEnc', created);
   try { if (remember) localStorage.setItem('dc.gmpass.' + code, pass); } catch { /* ignore */ }
   emit();
 }
@@ -261,14 +293,21 @@ export async function gmTryRemembered() {
   if (p && gmExists()) { try { await gmUnlock(p); return true; } catch { /* stale */ } }
   return false;
 }
-export function gmLock() { gmKey = null; gm = null; try { localStorage.removeItem('dc.gmpass.' + code); } catch { /* ignore */ } emit(); }
+export function gmLock() { ++gmEpoch; gmKey = null; gm = null; try { localStorage.removeItem('dc.gmpass.' + code); } catch { /* ignore */ } emit(); }
 
 let gmSaveChain = Promise.resolve();
 export function gmSet(key, value) {
   if (!gmKey) return;
   gm = { ...gm, [key]: value };
-  const snapshot = gm;
+  const snapshot = gm, keyForSave = gmKey, table = code;
+  ++gmEpoch;
   emit();
-  gmSaveChain = gmSaveChain.then(async () => set('gmEnc', await enc(gmKey, snapshot)));
+  gmSaveChain = gmSaveChain.then(async () => {
+    // A lock removes the UI's key, not the key for a save the GM already accepted.
+    const box = await enc(keyForSave, snapshot);
+    if (code === table) set('gmEnc', box);
+  }).catch(() => {
+    if (code === table) { status.error = 'Could not save GM notes. Please try again.'; emit(); }
+  });
 }
 export const gmUpdate = (key, fn) => gmSet(key, fn(structuredClone(gm?.[key] ?? null)));

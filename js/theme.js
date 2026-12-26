@@ -85,9 +85,12 @@ export function applyTheme() {
   let k = me()?.prefs?.theme || 'woodland'; if (!me()?.prefs?.theme) { try { k = localStorage.getItem(KEY()) || 'woodland'; } catch { /* default */ } }
   if (!unlocked().includes(k)) k = 'woodland';
   const root = document.documentElement; const vars = THEMES[k].vars || {};
-  for (const v of Object.keys(THEMES['type-fire'].vars)) root.style.removeProperty(v);
-  for (const [v, val] of Object.entries(vars)) root.style.setProperty(v, val);
-  root.dataset.theme = k;
+  // Table heartbeats and dice rolls don't change the palette. Avoid rewriting every CSS variable.
+  if (root.dataset.theme !== k) {
+    for (const v of Object.keys(THEMES['type-fire'].vars)) root.style.removeProperty(v);
+    for (const [v, val] of Object.entries(vars)) root.style.setProperty(v, val);
+    root.dataset.theme = k;
+  }
   setLeafFall(k === 'fall');
 }
 const setTheme = (k) => { try { localStorage.setItem(KEY(), k); } catch { /* ignore */ } if (me()) store.set(`party/${meId()}/prefs/theme`, k); applyTheme(); };
