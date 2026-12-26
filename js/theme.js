@@ -38,6 +38,8 @@ export const THEMES = {
   runes: { name: 'Ancient Runes', icon: '🗿', swatch: ['#2c2a27', '#ece7dd', '#e09a2c'], vars: { ...palette('#6d6a66'), '--orange': '#d98c22', '--orange-d': '#9a5f10', '--orange-l': '#f2bf6b', '--gold': '#ffb84a' } },
   // her ask 11-06: a fall theme gifted to every player: deep maple brown, warm cream paper and a pumpkin-orange glow
   fall: { name: 'Autumn Harvest', icon: '🍂', swatch: ['#4a2210', '#fbeedd', '#d9661c'], vars: { ...palette('#b4531e'), '--orange': '#d9661c', '--orange-d': '#9c4210', '--orange-l': '#f4a052', '--gold': '#f2b437', '--hotbar': '#341607', '--brown': '#4a2210', '--cream': '#fbeedd', '--paper': '#fffaf2' } },
+  // Winter gift from the GM, available to every character without overwriting any saved choices.
+  winter: { name: 'Winter Wonderland', icon: '❄', swatch: ['#152e49', '#eef7fb', '#397b9c'], vars: { ...palette('#487f9f'), '--brown': '#152e49', '--brown2': '#254965', '--brown3': '#436782', '--ink': '#142d42', '--muted': '#405e73', '--cream': '#eaf4fa', '--cream2': '#dbeaf4', '--cream3': '#c3dce9', '--paper': '#f8fcff', '--line': '#8db7ce', '--orange': '#397b9c', '--orange-d': '#205674', '--orange-l': '#8bcce2', '--hotbar': '#10263d', '--gold': '#c1f2ff' } },
   // her ask 11-11: Star Carnival prize themes (traded for tickets): midnight purple with marquee red and gold; pastel cotton candy
   carnival: { name: 'Star Carnival', icon: '🎪', swatch: ['#1d1238', '#f6eedf', '#d63a3a'], vars: { ...palette('#5b3aa8'), '--orange': '#d63a3a', '--orange-d': '#9a2222', '--orange-l': '#f07a6a', '--gold': '#f2c14e', '--hotbar': '#140b28', '--brown': '#1d1238', '--cream': '#f6eedf', '--paper': '#fffaf0' } },
   cottoncandy: { name: 'Cotton Candy', icon: '🍭', swatch: ['#5a3a6e', '#fdeef6', '#f27bb8'], vars: { ...palette('#d87fb5'), '--orange': '#f27bb8', '--orange-d': '#c04f8c', '--orange-l': '#ffb3da', '--gold': '#8fd3ff', '--hotbar': '#3f2a52', '--brown': '#5a3a6e', '--cream': '#fdeef6', '--paper': '#fffafd' } },
@@ -52,7 +54,7 @@ const me = () => (store.get('party') || {})[meId()];
 export function unlocked(c = me()) {
   const own = c ? [c.type1, c.type2].filter(Boolean).map((t) => `type-${String(t).toLowerCase()}`) : [];
   const gifts = c && Array.isArray(c.themes) ? c.themes : [];
-  return ['woodland', ...new Set([...own, ...gifts])].filter((k) => THEMES[k]);
+  return [...new Set(['woodland', 'winter', ...own, ...gifts])].filter((k) => THEMES[k]);
 }
 
 // Dice sets: everyone starts with Classic and Poké Ball, plus the set matching their type; the GM gives out the rest
@@ -92,6 +94,21 @@ export function applyTheme() {
     root.dataset.theme = k;
   }
   setLeafFall(k === 'fall');
+  setWinterSnow(k === 'winter');
+}
+// Purely decorative, bounded animation, with no shared state or input handlers.
+function setWinterSnow(on) {
+  const old = document.querySelector('.winter-snow');
+  if (!on) { old?.remove(); return; }
+  if (old) return;
+  const layer = document.createElement('div');
+  layer.className = 'winter-snow'; layer.setAttribute('aria-hidden', 'true');
+  for (let i = 0, n = innerWidth < 700 ? 12 : 22; i < n; i++) {
+    const flake = document.createElement('i');
+    flake.style.cssText = `left:${(i + .5) / n * 100}%;--snow-size:${10 + i % 4 * 4}px;--snow-speed:${15 + i % 8 * 2}s;--snow-delay:-${i * 1.7}s;--snow-drift:${i % 2 ? 35 : -35}px;--snow-y:${(i * 19) % 100}%;`;
+    layer.append(flake);
+  }
+  document.body.prepend(layer);
 }
 const setTheme = (k) => { try { localStorage.setItem(KEY(), k); } catch { /* ignore */ } if (me()) store.set(`party/${meId()}/prefs/theme`, k); applyTheme(); };
 
@@ -109,14 +126,15 @@ export function openSettings() {
     <label class="check"><input type="checkbox" id="setsheetonly" ${sheetOnly() ? 'checked' : ''}> Just show my stats, moves and items. Hides the roll buttons, actions and extras, for players who roll at the table or on Roll20. (This device only.)</label>
     <h3 style="margin-top:14px">📱 Tablet mode</h3>
     <label class="check"><input type="checkbox" id="settv" ${tvMode() ? 'checked' : ''}> Big tiles around the Friend Zone map, with the guild and mission overview underneath (or at the side on a big screen). Made for a tablet, a phone or a TV at the table. Opens this way every time. (This device only.)</label>
+    <div class="winter-gift"><b>Winter gift from the GM</b><span>Everyone has unlocked Winter Wonderland and the Snowflake cursor. Try either below whenever you like.</span></div>
     <h3 style="margin-top:14px">🖱️ Cursor</h3><p class="small muted">Who follows your mouse around the site. (This device only; phones don't show it.)</p>
     <div class="themes">${cursorChoices().map((k) => [k, CURSORS[k]]).map(([k, n]) => `<button class="th ${k === cursorKind() ? 'sel' : ''}" data-cur="${k}"><span>${esc(n)}</span></button>`).join('')}</div>
     <h3 style="margin-top:14px">🎨 Theme</h3>
-    <p class="small muted">${c ? `Everyone has Woodland Base. ${esc(c.nickname)} also has their type’s theme. The GM can give out more as rewards.` : 'Pick a character to unlock your type’s theme.'}</p>
+    <p class="small muted">${c ? `Everyone has Woodland Base and Winter Wonderland. ${esc(c.nickname)} also has their type’s theme. The GM can give out more as rewards.` : 'Woodland Base and Winter Wonderland are available to everyone. Pick a character to unlock your type’s theme.'}</p>
     <div class="themes">${unlocked(c).map((k) => `<button class="th ${k === cur ? 'sel' : ''}" data-th="${k}">${swatch(THEMES[k])}<span>${THEMES[k].icon} ${esc(THEMES[k].name)}</span></button>`).join('')}</div>
     ${gm ? `<details class="small" style="margin-top:14px"><summary><b>GM: give a theme or dice as a reward</b></summary>
       <div class="grid g2" style="margin-top:6px"><select id="gtwho">${party.map(([id, x]) => `<option value="${id}">${esc(x.nickname)}</option>`).join('')}</select>
-      <select id="gtwhat">${Object.entries(THEMES).filter(([k]) => k !== 'woodland').map(([k, t]) => `<option value="${k}">${t.icon} ${esc(t.name)}</option>`).join('')}</select></div>
+      <select id="gtwhat">${Object.entries(THEMES).filter(([k]) => k !== 'woodland' && k !== 'winter').map(([k, t]) => `<option value="${k}">${t.icon} ${esc(t.name)}</option>`).join('')}</select></div>
       <button class="btn alt sm" id="gtgo" style="margin-top:6px">🎁 Give theme</button>
       <div class="grid g2" style="margin-top:10px"><select id="gdwho">${party.map(([id, x]) => `<option value="${id}">${esc(x.nickname)}</option>`).join('')}</select>
       <select id="gdwhat">${Object.entries(DICE_REWARDS).map(([k, n]) => `<option value="${k}">🎲 ${esc(n)}</option>`).join('')}</select></div>

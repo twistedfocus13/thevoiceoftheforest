@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const file=n=>fs.readFileSync(new URL('../js/'+n,import.meta.url),'utf8');
+let theme=file('theme.js'),cur=file('digcursor.js');
+const ctx=vm.createContext({window:{cursorAllowed:new Set()},localStorage:{getItem:()=>null},store:{tableCode:()=> 'test',get:()=>({})}});
+vm.runInContext(theme.slice(theme.indexOf('export const TYPE_COLORS'),theme.indexOf('// Dice sets:')).replaceAll('export ','')+';this.unlocked=unlocked;',ctx);
+vm.runInContext(cur.slice(cur.indexOf('export const CURSORS'),cur.indexOf('let el')).replaceAll('export ','')+';this.cursorChoices=cursorChoices;',ctx);
+for(const c of [undefined,{}, {guest:true}, {type1:'Normal',type2:'Flying',themes:['fall','timegear','winter']}]) assert.ok(ctx.unlocked(c).includes('winter'));
+assert.equal(ctx.unlocked({type1:'Normal',type2:'Flying',themes:['fall','timegear','winter']}).join(','),'woodland,winter,type-normal,type-flying,fall,timegear');
+assert.ok(ctx.cursorChoices().includes('snowflake'));assert.ok(!ctx.cursorChoices().includes('timegear'));
+ctx.window.cursorAllowed.add('timegear');assert.ok(ctx.cursorChoices().includes('timegear'));assert.ok(ctx.cursorChoices().includes('snowflake'));
+console.log('PASS: every player and guest receives both choices; type gifts and paid rewards retained; restricted cursors remain restricted.');
