@@ -1,0 +1,136 @@
+/* Living World: keep the established Mystery Dungeon art and readable game boards.
+   Scene effects are layered, pointer-transparent, and motion never drives game state. */
+:root {
+  --world-ease: cubic-bezier(.22,.72,.26,1);
+  --world-gold: #f7d373;
+  --world-shadow: rgba(32,22,12,.29);
+}
+/* Richer finish with the existing theme palette, never a second competing palette. */
+.top { box-shadow: 0 2px 0 var(--ink), 0 9px 24px rgba(0,0,0,.18); }
+.top-in .brand { text-shadow: 0 2px 0 var(--ink),0 0 16px color-mix(in srgb,var(--gold) 38%,transparent); }
+.tabs a.on { box-shadow: inset 0 -2px 0 var(--gold), inset 0 0 20px color-mix(in srgb,var(--gold) 17%,transparent); }
+.card { box-shadow: 0 3px 0 var(--cream3), 0 6px 16px color-mix(in srgb,var(--brown) 9%, transparent); }
+.btn, .linkbtn, .gamecard, .tv-tile { transition: background-color .18s, box-shadow .18s, filter .18s, transform .18s var(--world-ease); }
+@media (hover:hover) and (pointer:fine) {
+  .gamecard:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--cream3),0 12px 24px var(--world-shadow); }
+  .linkbtn:hover { box-shadow: 0 3px 12px color-mix(in srgb,var(--gold) 40%,transparent); }
+}
+.btn:focus-visible,.linkbtn:focus-visible,.gamecard:focus-visible,.mh-seat:focus-visible,.fzs-actor:focus-visible { outline: 3px solid var(--world-gold); outline-offset: 3px; }
+.btn:active { transform: translateY(2px); transition-duration: .08s; }
+.bar > i { transition: width .32s var(--world-ease), background-color .25s; }
+.sheet-bg { animation: world-veil .18s ease-out both; }
+.sheet { animation: world-sheet .24s var(--world-ease) both; }
+@keyframes world-veil { from { opacity:0; } to { opacity:1; } }
+@keyframes world-sheet { from { transform: translateY(10px); opacity:.7; } to { transform: none; opacity:1; } }
+/* The painted banner and hall get actual warm atmospheric light, not an animated zoom
+   that changes the composition or blurs the portraits. */
+.hero.banner, .mh-scene { isolation:isolate; }
+.hero.banner::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+  background:linear-gradient(180deg,transparent 56%,rgba(26,38,22,.16)),radial-gradient(ellipse at 16% 10%,rgba(255,233,169,.14),transparent 44%); }
+.mh-scene::before { content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:radial-gradient(ellipse at 26% 44%,rgba(255,190,89,.20),transparent 33%),radial-gradient(ellipse at 76% 54%,rgba(255,194,100,.15),transparent 34%);
+  opacity:.75; animation: world-lamplight 4.8s ease-in-out infinite alternate; }
+.mh-spots { z-index:2; }
+@keyframes world-lamplight { 0%,100% { opacity:.62; } 46% { opacity:.95; } 65% { opacity:.78; } }
+.mh-seat { --seat-ease: .2s var(--world-ease); }
+.mh-seat .portrait { transition:transform var(--seat-ease),box-shadow var(--seat-ease); transform-origin:center 90%; }
+.mh-seat:hover .portrait,.mh-seat:focus-visible .portrait { box-shadow:0 0 0 3px rgba(0,0,0,.35),0 9px 18px rgba(0,0,0,.52),0 0 13px rgba(255,217,135,.45); }
+.mh-bubble { box-shadow:0 3px 9px rgba(28,18,7,.22); }
+/* Ambient life lives behind actors and signage. Their artwork is not stretched. */
+.fzs-strip { isolation:isolate; }
+.fzs-cube.pic { overflow:hidden; }
+.fzs-cube.pic:not(.locked)::before { content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse at 12% 8%,rgba(255,244,190,.21),transparent 55%),linear-gradient(160deg,rgba(21,45,31,.10),transparent 45%,rgba(16,32,21,.18)); }
+.fzs-cube.pic .fzs-cube-nm { text-shadow:0 1px 0 rgba(255,255,255,.55); box-shadow:0 1px 4px rgba(0,0,0,.2); }
+.fzs-actor { position:absolute; left:0; top:0; display:block; isolation:isolate; transform-origin:50% var(--foot-y,100%); touch-action:manipulation; }
+.fzs-actor::before { content:""; pointer-events:none; position:absolute; left:50%; top:var(--foot-y,100%); width:var(--shadow-w,65%); height:var(--shadow-h,8px);
+  translate:-50% -50%; border-radius:50%; background:radial-gradient(ellipse,rgba(22,26,14,.44) 12%,rgba(32,35,18,.20) 52%,transparent 74%); z-index:-1; }
+.fzs-actor .fzs-spr { position:absolute; left:50%; translate:-50% 0; margin:0!important; transform-origin:50% 94%; }
+.fzs-actor .fzs-tag { position:absolute; left:50%; top:calc(var(--foot-y,100%) + 2px); translate:-50% 0; margin:0!important; z-index:2; text-align:center; }
+.fzs-actor .fzs-say { left:50%; translate:-50% 0; z-index:3; top:var(--say-y,-18px); white-space:nowrap; }
+.fzs-actor .fzs-spr.walking,.fzs-actor .fzs-spr.idling { animation-name:var(--pose-anim,fzs-walk); animation-duration:var(--ms); animation-timing-function:var(--pose-timing,steps(var(--n))); animation-iteration-count:infinite; }
+.fzs-actor.hop .fzs-spr { animation-name:world-hop,var(--pose-anim,fzs-walk); animation-duration:.48s,var(--ms); animation-timing-function:var(--world-ease),var(--pose-timing,steps(var(--n))); animation-iteration-count:1,infinite; }
+.fzs-actor.hop::before { animation:world-hop-shadow .48s var(--world-ease); }
+@keyframes world-hop { 0%,100% { transform:translateY(0); } 17% { transform:translateY(1px); } 43% { transform:translateY(-12px); } 70% { transform:translateY(-4px); } 88% { transform:translateY(1px); } }
+@keyframes world-hop-shadow { 0%,100% { scale:1; opacity:1; } 42% { scale:.73; opacity:.53; } }
+.fzs-actor.ready .fzs-spr.idling { filter:drop-shadow(0 1px 2px rgba(255,209,102,.25)); }
+.fzs-actor.dozing .fzs-spr { transform:rotate(74deg); }
+.fzs-actor.napping::before { width:85%; opacity:.78; }
+.fz-sky { pointer-events:none; z-index:3000; }
+.fz-sky.tod-dawn { background:linear-gradient(145deg,rgba(255,188,136,.26),rgba(255,228,175,.08) 60%,rgba(59,99,100,.08)); }
+.fz-sky.tod-dusk { background:linear-gradient(145deg,rgba(255,155,66,.27),rgba(106,54,111,.12) 64%,rgba(41,40,89,.25)); }
+.fz-sky.tod-night { background:radial-gradient(ellipse at 45% 40%,rgba(68,83,146,.11),rgba(11,18,55,.44) 100%); }
+.fz-sky.tod-night::before { animation: world-fireflies 5.4s ease-in-out infinite alternate; }
+@keyframes world-fireflies { 0% { opacity:.26; transform:translate(0,2px); } 42% { opacity:.85; transform:translate(4px,-2px); } 76% { opacity:.35; transform:translate(0,-4px); } 100% { opacity:.72; transform:translate(-3px,0); } }
+/* Battle effects have a preparation, directional contact, and recovery. The platform
+   is the anchor; a separate ground shadow remains beneath the fighter. */
+.bt-scene { box-shadow:0 4px 0 rgba(0,0,0,.18), inset 0 0 15px rgba(23,35,25,.22); isolation:isolate; }
+.bt-side::before { content:""; position:absolute; left:50%; bottom:1px; width:53%; height:10%; min-height:4px; translate:-50% 15%; border-radius:50%;
+  z-index:-1; background:radial-gradient(ellipse,rgba(20,32,17,.38) 12%,rgba(20,32,17,.16) 57%,transparent 75%); pointer-events:none; }
+.bt-side .bt-spr { filter:none; }
+.bt-side.lunge { animation: world-lunge-near .55s var(--world-ease); }
+.bt-side.far.lunge { animation: world-lunge-far .55s var(--world-ease); }
+@keyframes world-lunge-near { 0%,100% { transform:translate(0,0); } 20% { transform:translate(-5px,3px); } 44% { transform:translate(24px,-9px); } 65% { transform:translate(16px,-5px); } 84% { transform:translate(-2px,1px); } }
+@keyframes world-lunge-far { 0%,100% { transform:translate(0,0); } 20% { transform:translate(5px,-3px); } 44% { transform:translate(-24px,9px); } 65% { transform:translate(-16px,5px); } 84% { transform:translate(2px,-1px); } }
+.bt-side.hit { animation:world-hit-near .6s var(--world-ease); }
+.bt-side.far.hit { animation:world-hit-far .6s var(--world-ease); }
+@keyframes world-hit-near { 0%,100% { transform:none; filter:none; } 19% { transform:translate(-7px,2px); filter:brightness(1.33) saturate(.8); } 42% { transform:translate(3px,-1px); } 67% { transform:translate(-2px,0); } }
+@keyframes world-hit-far { 0%,100% { transform:none; filter:none; } 19% { transform:translate(7px,-2px); filter:brightness(1.33) saturate(.8); } 42% { transform:translate(-3px,1px); } 67% { transform:translate(2px,0); } }
+.bt-flash { background:radial-gradient(ellipse at 50% 50%,rgba(255,243,182,.38),transparent 68%); animation:world-impact .35s ease-out forwards; }
+@keyframes world-impact { from { opacity:.75; } to { opacity:0; } }
+.bt-side.faint { animation:world-faint .9s ease-in forwards; }
+@keyframes world-faint { 0% { transform:none; opacity:1; } 30% { transform:translateY(3%); opacity:.9; } 100% { transform:translateY(29%); opacity:0; } }
+.bt-side.glow .bt-spr { filter:drop-shadow(0 0 6px #ffe9a3); }
+.bt-bar b { transition:width .52s var(--world-ease); }
+/* Do not spend frames on hidden or offscreen decorative scenes. */
+body[data-page-hidden] .mh-scene::before,body[data-page-hidden] .fzs-actor *,body[data-page-hidden] .fz-sky::before,
+body[data-page-hidden] .bt-spr,body[data-page-hidden] .gamecards .gamecard * { animation-play-state:paused!important; }
+.fzs-strip[data-motion-paused] .fzs-actor *, .fzs-strip[data-motion-paused] .fz-sky::before { animation-play-state:paused!important; }
+@media (prefers-reduced-motion:reduce) {
+  .sheet-bg,.sheet,.mh-scene::before,.fz-sky.tod-night::before,.fzs-actor .fzs-spr,.fzs-actor::before,.bt-side,.bt-spr,.bt-flash,.gamecard *, .btn,.gamecard { animation-duration:.001ms!important; animation-iteration-count:1!important; transition-duration:.001ms!important; }
+  .fzs-actor.hop .fzs-spr { animation:none!important; }
+  .gamecard:hover { transform:none; }
+}
+
+/* Resting campsite props breathe with light rather than changing shape. */
+.bi-campfire:not(.stoke) img { filter:drop-shadow(0 2px 2px rgba(45,24,12,.28)) drop-shadow(0 0 5px rgba(246,156,66,.32)); }
+.bi-campfire.stoke img { animation:world-fire .38s ease-in-out infinite alternate; transform:none; }
+@keyframes world-fire { from { filter:brightness(1.08) drop-shadow(0 0 7px rgba(247,135,47,.75)); } to { filter:brightness(1.27) drop-shadow(0 0 14px rgba(255,187,78,.86)); } }
+body[data-page-hidden] .bi-campfire.stoke img { animation-play-state:paused!important; }
+@media (prefers-reduced-motion:reduce) { .bi-campfire.stoke img { animation:none; } }
+
+.fz-scene.loading { height:88px; }
+.fzs-loading { position:absolute; inset:0; display:grid; align-content:center; justify-items:center; gap:4px; color:#fff8d8; text-shadow:0 1px 3px #182c19; background:rgba(24,44,24,.46); pointer-events:none; }
+.fzs-loading-lantern { color:#ffe0a1; font-size:24px; line-height:1; animation:world-lamplight 1.8s ease-in-out infinite alternate; }
+.fzs-loading-track { width:min(180px,68%); height:5px; border-radius:99px; background:rgba(255,255,255,.25); overflow:hidden; }
+.fzs-loading-track i { display:block; width:35%; height:100%; background:linear-gradient(90deg,#b6df79,#ffdb8c); border-radius:99px; animation:world-loading 1.5s ease-in-out infinite alternate; }
+@keyframes world-loading { from { transform:translateX(0); } to { transform:translateX(185%); } }
+.fzs-unavailable { margin:8px; padding:6px 10px; background:var(--paper); border-radius:8px; color:var(--ink); }
+@media (prefers-reduced-motion:reduce) { .fzs-loading-lantern,.fzs-loading-track i { animation:none; } }
+
+.fzs-canopy-layer { position:absolute;pointer-events:none;background-size:cover;background-position:center;
+  /* roof outline traced on the original square illustration; no new art or file */
+  clip-path:polygon(6.5% 26%,20.3% 15%,32% 8.5%,51.4% 6.2%,67.5% 10.6%,79.2% 18%,90.8% 27%,92% 29%,85.5% 36%,76% 48.5%,68% 52%,51% 53.3%,39% 54.5%,22% 51%,15% 44%,10.3% 36%); }
+
+.fzs-canopy-layer::before { content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse at 12% 8%,rgba(255,244,190,.21),transparent 55%),linear-gradient(160deg,rgba(21,45,31,.10),transparent 45%,rgba(16,32,21,.18)); }
+/* Reproduced on small phone/tablet profiles: the redundant fixed Rulebook
+   shortcut could cover HP/Primal/Rank controls. Keep the shortcut in flow. */
+@media (max-width: 1340px) {
+  main .fab { position:static; display:inline-flex; margin:12px 0 0; min-height:44px; }
+}
+/* Bookmarked display routes also need valid tile variables before TV mode is
+   switched on. On tablets let taller guild tiles fit their own links. */
+body:not([data-tv]) .tv-home {
+  --tva:72%; --tv1:color-mix(in srgb,var(--orange) var(--tva),transparent); --tv2:color-mix(in srgb,var(--brown2) var(--tva),transparent);
+  --tv3:color-mix(in srgb,var(--orange-d) var(--tva),transparent); --tv4:color-mix(in srgb,var(--brown3) var(--tva),transparent);
+  --tv5:color-mix(in srgb,color-mix(in srgb,var(--orange) 55%,var(--brown)) var(--tva),transparent);
+  --tv6:color-mix(in srgb,color-mix(in srgb,var(--brown3) 60%,var(--orange)) var(--tva),transparent);
+  --tvgap:10px; --tvbar:clamp(64px,11vh,120px); --tvmid:calc(100vh - 2 * var(--tvbar) - 4 * var(--tvgap));
+}
+@media (max-width:1000px) {
+  .tv-home .tv-col { grid-auto-rows:minmax(110px,auto); }
+  .tv-home .tv-guild { justify-content:flex-start; }
+  .tv-home .tv-guild .tv-minis,.tv-home .tv-guild .tv-patron { position:static; width:100%; }
+  .tv-home .tv-guild .tv-gmain { margin-bottom:0; }
+}
