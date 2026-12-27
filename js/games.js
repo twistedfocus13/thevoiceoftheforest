@@ -12,16 +12,16 @@ import { logRoll, me, addTeamFx } from './play.js?v=20261226-winter-art';
 import { luckyReaction, gmTodo } from './chatter.js?v=6b0c6791';
 import { ranks } from './rulebook.js?v=20261226-winter-art';
 import { isFortune, renderFortune, fortuneMini } from './fortune.js?v=20261226-winter-art';
-import { isSentry, renderSentry, sentryMini, sentryDue } from './sentry.js?v=20261226-winter-art';
-import { isDance, renderDance, danceMini, danceDue } from './dance.js?v=20261226-winter-art';
+import { isSentry, renderSentry, sentryMini, sentryDue } from './sentry.js?v=20261227-gaming-qa';
+import { isDance, renderDance, danceMini, danceDue } from './dance.js?v=20261227-gaming-qa';
 import { isKitchen, renderKitchen, kitchenMini, kitchenDue } from './kitchen.js?v=20261226-winter-art';
 import { isNursery, renderNursery, nurseryDue } from './nursery.js?v=20261226-winter-art';
 import { isCafe, renderCafe, cafeDue, cafeMini } from './caferush.js?v=20261226-winter-art';
-import { isMailRun, renderMailRun, mailRunMini } from './mailrun.js?v=20261226-winter-art';
-import { isTruck, renderTruck, truckMini } from './truck.js?v=20261226-winter-art';
+import { isMailRun, renderMailRun, mailRunMini } from './mailrun.js?v=20261227-gaming-qa';
+import { isTruck, renderTruck, truckMini } from './truck.js?v=20261227-gaming-qa';
 import { isCards21, renderCards21, cards21Mini, c21Live } from './cards21.js?v=20261226-winter-art';
 import { isBattle, renderBattle, battleMini } from './battle.js?v=20261226-winter-art';
-import { isBallLab, renderBallLab, ballLabMini } from './balllab.js?v=20261226-winter-art';
+import { isBallLab, renderBallLab, ballLabMini } from './balllab.js?v=20261227-gaming-qa';
 import { isCarnival, renderCarnival, carnivalMini } from './carnival.js?v=20261226-winter-art';
 import { watchGamePage, stopGamePage } from './watch.js?v=6b0c6791';
 
@@ -275,7 +275,8 @@ export function renderGames(main, [arg, sub]) {
   const g = list.find((x) => x.id === arg);
   if (!g) { main.innerHTML = '<p>That game is gone. <a href="#/games">Back</a></p>'; return; }
   // friends can watch every game live (dance, mail run and wagon stream their own runs)
-  if (isDance(g) || isMailRun(g) || isTruck(g)) stopGamePage(); else setTimeout(() => watchGamePage(g.id, g.name, main), 0);
+  const gameHash=location.hash; const gameTable=store.tableCode();
+  if (isDance(g) || isMailRun(g) || isTruck(g)) stopGamePage(); else setTimeout(() => { if(location.hash===gameHash && store.tableCode()===gameTable) watchGamePage(g.id, g.name, main); }, 0);
   // Castform's weather fortune table: cards instead of a wheel
   if (isCarnival(g)) { renderCarnival(main, g, gm, () => editContent('games', GAME_SCHEMA, forEdit(g), { title: 'Edit ' + g.name, onSave: () => renderGames(main, [arg]) })); return; }
   if (isBattle(g)) { renderBattle(main, g, sub); return; }
@@ -309,7 +310,14 @@ export function renderGames(main, [arg, sub]) {
   const canSpin = (c) => !needMove || (c.moves || []).some((m) => loose(m) === loose(needMove));
   const party = () => Object.values(store.get('party') || {}).filter((c) => !c.guest && canSpin(c));
   let spinner = me() && canSpin(me()) ? me().id : '';
-  let free = 0;            // free spins owed to the spinner (Double Trouble, Golden Wag ...)
+  const originTable = store.tableCode();
+  const freePath = (id = spinner) => `gamefree/${g.id}/${id}`;
+  const claimPath = (id = spinner) => `gameclaims/${g.id}/${id}`;
+  const free = () => Math.max(0, num(store.get(freePath())));
+  const pending = (id = spinner) => store.get(claimPath(id)) || {};
+  const owesClaim = () => !!(num(pending().items) || pending().lunch);
+  const samePage = () => store.tableCode() === originTable && cv.isConnected && $('#wheel', main) === cv;
+  let spinning = false, claimRenderEpoch=0;
   const costAmt = /\d/.test(g.cost || '') ? num(g.cost) : 0;
   const who = () => (store.get('party') || {})[spinner] || null;
   const nextCostPath = () => `gamenext/${g.id}/${spinner}`;
@@ -317,7 +325,7 @@ export function renderGames(main, [arg, sub]) {
   const isSpecial = () => !!$('#asSpecial', main)?.checked;
   const drawSpinners = () => {
     $('#splist', main).innerHTML = party().map((c) => `<button class="sp ${c.id === spinner ? 'on' : ''}" data-sp="${c.id}">${portrait(c, 'sm')}<span><b>${esc(c.nickname)}</b><small>${num(c.poke).toLocaleString()} Poké${rankLetter(c) ? ' · ' + rankLetter(c) + '-Rank' : ''}</small></span></button>`).join('') || `<p class="small muted">${needMove ? `Only characters who know ${esc(needMove)} can spin this wheel.` : 'No characters at this table yet.'}</p>`;
-    $$('[data-sp]', main).forEach((b) => b.onclick = () => { const go = () => { spinner = b.dataset.sp; free = 0; $('#claims', main).innerHTML = ''; $('#res', main).innerHTML = ''; refreshSpinner(); };
+    $$('[data-sp]', main).forEach((b) => b.onclick = () => { const go = () => { if (spinning || !samePage()) return; spinner = b.dataset.sp; $('#claims', main).innerHTML = ''; $('#res', main).innerHTML = ''; refreshSpinner(); };
       if (b.dataset.sp === me()?.id || !pinOf(b.dataset.sp) || charOpen(b.dataset.sp)) go(); else unlockChar(b.dataset.sp, go); });
   };
   const drawOdds = () => {
@@ -333,14 +341,18 @@ export function renderGames(main, [arg, sub]) {
   };
   const drawSpinBtn = () => {
     const c = who();
-    $('#spin', main).textContent = free ? `Free spin (${free} left)` : costAmt && c ? `Spin the wheel · ${spinCost().toLocaleString()} Poké` : 'Spin the wheel';
+    const button = $('#spin', main); if (!button) return;
+    button.disabled = spinning || owesClaim();
+    button.textContent = spinning ? 'Spinning…' : owesClaim() ? 'Claim your prize first' : free() ? `Free spin (${free()} left)` : costAmt && c ? `Spin the wheel · ${spinCost().toLocaleString()} Poké` : 'Spin the wheel';
+    $$('[data-sp], #asSpecial', main).forEach(el => { el.disabled = spinning; });
   };
   const refreshSpinner = () => {
     const c = who(); const sp = $('#asSpecial', main);
     if (sp) sp.checked = !!(c && new RegExp(g.special, 'i').test(c.nickname || ''));
     drawSpinners(); drawOdds(); drawSpinBtn();
+    if (!spinning && c) { const last=store.get(`gamelast/${g.id}/${c.id}`); if(last) $('#res',main).innerHTML=`<div class="big">${esc(last.name)}</div><p>${esc(last.prize||'')}</p>`; renderClaims(c); }
   };
-  refreshSpinner(); drawLunches();
+  // Initial rendering happens once the wheel canvas and helpers exist.
 
   // her ask 11-28: 'All the money given to the lucky den goes into the guild coffers immediately'
   // (spin costs, the 200 Poké Show-off/Empty Pockets spins, and what Bankrupt takes)
@@ -352,11 +364,11 @@ export function renderGames(main, [arg, sub]) {
     return ` · ${amt.toLocaleString()} Poké went to the guild coffers`;
   };
   // after a spin: pay out Poké, offer item pickers and the lunch choice
-  async function payout(n, p, tw, c) {
-    const box = $('#claims', main); const parts = [];
-    let poke = pokeIn(p, isSpecial() ? tw : null);
+  function payout(n, p, tw, c, special) {
+    const parts = [];
+    let poke = pokeIn(p, special ? tw : null);
     let capNote = '';
-    if (isSpecial() && g.winCap && poke) {
+    if (special && g.winCap && poke) {
       const cap = Number(g.winCap); const won = parseInt(store.get(winPath(g)), 10) || 0;
       const got = Math.max(0, Math.min(poke, cap - won));
       store.set(winPath(g), won + got);
@@ -374,60 +386,82 @@ export function renderGames(main, [arg, sub]) {
       poke = 0;
     }
     if (poke) { givePoke(c.id, poke); parts.push(`<p class="claim ok">🪙 <b>+${poke.toLocaleString()} Poké</b> added to ${esc(c.nickname)}’s Poké.</p>`); }
-    if (tw && isSpecial()) {
+    if (tw && special) {
       if (/next spin this session costs ([\d,]+)/i.test(tw[2])) store.set(nextCostPath(), num(tw[2].match(/costs ([\d,]+)/i)[1]));
       if (/seed or berry/i.test(tw[2])) {
         const sb = shop().filter((s) => /seed|berry/i.test(s.kind || s.name)); const it = sb[Math.floor(Math.random() * sb.length)];
         if (it) { giveItem(c.id, it.name); parts.push(`<p class="claim ok">🎒 <b>${esc(it.name)}</b> added to ${esc(c.nickname)}’s bag.</p>`); }
       }
-      if (/spin again for free/i.test(tw[2])) free += 1;
+      if (/spin again for free/i.test(tw[2])) store.set(freePath(c.id), free() + 1);
       if (/whole team/i.test(tw[2])) {
         const [name, text] = tw[2].split(/:\s*/, 2);
         addTeamFx(name, `${text || tw[2]} (from ${c.nickname}’s ${g.name} spin)`, true);
         parts.push('<p class="claim ok">🌟 Added to the <b>WHOLE TEAM effects</b> banner on the Play page.</p>');
       }
     }
-    if (/spin again twice/i.test(p)) free += 2;
+    if (/spin again twice/i.test(p)) store.set(freePath(c.id), free() + 2);
     let items = itemCount(p);
-    if (items && tw && isSpecial()) { if (/extra item/i.test(tw[2])) items += 1; if (/twice/i.test(tw[2])) items *= 2; }
-    let pickers = '';
-    for (let k = 0; k < items; k++) pickers += `<div class="claim pick" data-pick="${k}"><label class="f">Choose free item ${items > 1 ? k + 1 : ''}<select><option value="">Loading…</option></select></label><button class="btn sm">Put in bag</button></div>`;
-    const lunch = /lunch with the guild leader/i.test(p) && !activeLunch(c.id) ? `<div class="claim lunch"><b>🍽️ When is lunch with the Guild Leader?</b><div class="row">${Object.entries(LUNCH).map(([k, v]) => `<button class="btn alt sm" data-lunch="${k}">${esc(v)}</button>`).join('')}</div></div>` : '';
+    if (items && tw && special) { if (/extra item/i.test(tw[2])) items += 1; if (/twice/i.test(tw[2])) items *= 2; }
+    const lunch = /lunch with the guild leader/i.test(p) && !activeLunch(c.id);
     if (poke || items || lunch || /spin again/i.test(p)) { markWinner(c.id); parts.push(`<p class="claim ok">✨ Winner! ${esc(c.nickname)}’s cursor sparkles for the next day.</p>`); }
-    box.innerHTML = capNote + parts.join('') + pickers + lunch + (free ? `<p class="claim ok">🎟️ ${esc(c.nickname)} has <b>${free}</b> free spin${free > 1 ? 's' : ''} — tap the button above.</p>` : '');
-    drawSpinBtn(); drawSpinners();
+    if (items || lunch) store.set(claimPath(c.id), { items, prize: p, lunch });
+    return { capNote, parts };
+  }
+
+  // A prize is earned at spin time, and the claim survives navigation/reload.
+  // Only the matching, still-mounted wheel may display or complete its controls.
+  async function renderClaims(c, summary = '') {
+    if (!samePage() || spinner !== c.id) return;
+    const epoch=++claimRenderEpoch;
+    const box = $('#claims', main), record = pending(c.id);
+    const items = Math.max(0, Math.min(20, num(record.items)));
+    const lunch = !!record.lunch;
+    const pickers = Array.from({length:items},(_,k)=>`<div class="claim pick" data-pick="${k}"><label class="f">Choose free item ${items > 1 ? k + 1 : ''}<select><option value="">Loading…</option></select></label><button class="btn sm" disabled>Put in bag</button></div>`).join('');
+    const lunchHtml = lunch ? `<div class="claim lunch"><b>🍽️ When is lunch with the Guild Leader?</b><div class="row">${Object.entries(LUNCH).map(([k,v])=>`<button class="btn alt sm" data-lunch="${k}">${esc(v)}</button>`).join('')}</div></div>` : '';
+    box.innerHTML = summary + pickers + lunchHtml + (free() ? `<p class="claim ok">🎟️ ${esc(c.nickname)} has <b>${free()}</b> free spin${free() > 1 ? 's' : ''} — tap above.</p>` : '');
+    const owner = c.id;
+    const stillHere = () => epoch===claimRenderEpoch && samePage() && spinner === owner && box.isConnected && $('#claims',main)===box;
+    // Keep this independent of the animated wheel. The data is never interpreted as HTML.
     if (items) {
-      const opts = await prizeChoices(p, c);
-      $$('[data-pick]', box).forEach((el) => {
-        el.querySelector('select').innerHTML = `<option value="">Pick an item…</option>${opts.map((o) => `<option value="${esc(o.name)}">${esc(o.name)}${o.price ? ` (${o.price.toLocaleString()} Poké)` : ''}${o.note ? ' · ' + esc(o.note) : ''}</option>`).join('')}`;
-        el.querySelector('button').onclick = () => {
-          const v = el.querySelector('select').value; if (!v) { toast('Pick an item first'); return; }
-          giveItem(c.id, v);
-          logRoll(c.nickname, `${g.name} — prize`, null, `${v} put in ${c.nickname}’s bag`, 'note');
-          el.outerHTML = `<p class="claim ok">🎒 <b>${esc(v)}</b> added to ${esc(c.nickname)}’s bag.</p>`;
+      const opts = await prizeChoices(String(record.prize||''), c).catch(()=>[]);
+      if (!stillHere()) return;
+      $$('[data-pick]',box).forEach(el=>{
+        const select=el.querySelector('select'),button=el.querySelector('button'); 
+        select.innerHTML=`<option value="">Pick an item…</option>${opts.map(o=>`<option value="${esc(o.name)}">${esc(o.name)}${o.price ? ` (${o.price.toLocaleString()} Poké)` : ''}${o.note ? ' · ' + esc(o.note) : ''}</option>`).join('')}`;
+        button.disabled=!opts.length;
+        if(!opts.length){const retry=document.createElement('button');retry.className='btn alt sm';retry.textContent='Retry item list';retry.onclick=()=>{if(stillHere())renderClaims(c);};el.appendChild(retry);}
+        button.onclick=()=>{
+          if (!stillHere() || button.disabled || !num(pending(owner).items)) return;
+          const v=select.value;if(!v || !opts.some(o=>o.name===v)){toast('Pick an item first');return;}
+          button.disabled=true;const next={...pending(owner),items: Math.max(0,num(pending(owner).items)-1)};
+          store.set(claimPath(owner),next.items||next.lunch?next:null);giveItem(owner,v);
+          logRoll(c.nickname,`${g.name} — prize`,null,`${v} put in ${c.nickname}’s bag`,'note');
+          drawSpinBtn();renderClaims(c,`<p class="claim ok">🎒 <b>${esc(v)}</b> added to your bag.</p>`);
         };
       });
     }
-    $$('[data-lunch]', box).forEach((b) => b.onclick = () => {
-      store.set('lunches/' + uid(), { who: c.id, when: b.dataset.lunch, session: sessN(), game: g.id, t: Date.now() });
-      logRoll(c.nickname, `${g.name} — prize`, null, `Lunch with the Guild Leader: ${LUNCH[b.dataset.lunch]}`, 'note');
-      gmTodo(`Lunch with the Guild Leader for ${c.nickname}: ${LUNCH[b.dataset.lunch]}`);
-      b.closest('.claim').outerHTML = `<p class="claim ok">🍽️ Lunch with the Guild Leader booked: <b>${esc(LUNCH[b.dataset.lunch])}</b>.</p>`;
-      drawLunches();
+    if (!stillHere()) return;
+    $$('[data-lunch]',box).forEach(b=>b.onclick=()=>{
+      if (!stillHere() || !pending(owner).lunch) return;
+      const next={...pending(owner),lunch:false};store.set(claimPath(owner),next.items?next:null);
+      if (!activeLunch(owner)) {
+        store.set('lunches/'+uid(),{who:owner,when:b.dataset.lunch,session:sessN(),game:g.id,t:Date.now()});
+        logRoll(c.nickname,`${g.name} — prize`,null,`Lunch with the Guild Leader: ${LUNCH[b.dataset.lunch]}`,'note');
+        gmTodo(`Lunch with the Guild Leader for ${c.nickname}: ${LUNCH[b.dataset.lunch]}`);
+      }
+      drawLunches();drawSpinBtn();renderClaims(c,'<p class="claim ok">Lunch with the Guild Leader booked.</p>');
     });
-    return capNote;
   }
 
   const cv = $('#wheel', main);
   let rot = -Math.PI / 2; drawWheel(cv, g, rot);
-  let spinning = false;
   $('#spin', main).onclick = () => {
-    if (spinning) return;
+    if (spinning || !samePage() || owesClaim()) return;
     const c = who();
     if (!c) { toast('Tap who’s spinning first'); return; }
     if (!canSpin(c)) { toast(`Only characters who know ${needMove} can spin this wheel`); return; }
     let paid = 0;
-    if (free) free -= 1;
+    if (free()) store.set(freePath(), free() - 1);
     else if (costAmt) {
       paid = spinCost();
       if (num(c.poke) < paid) { toast(`${c.nickname} needs ${paid.toLocaleString()} Poké to spin (has ${num(c.poke).toLocaleString()})`); return; }
@@ -435,7 +469,7 @@ export function renderGames(main, [arg, sub]) {
     }
     const paidNote = toCoffers(c, paid, 'paid to spin');
     if (paidNote) toast(`🏦 ${paid.toLocaleString()} Poké went to the guild coffers`);
-    spinning = true; drawSpinBtn(); drawSpinners();
+    spinning = true; drawSpinners(); drawSpinBtn();
     const i = pick(g, activeLunch(c.id) ? isLunchSlice : () => false);
     const total = g.slices.reduce((s, [, w]) => s + w, 0);
     const before = g.slices.slice(0, i).reduce((s, [, w]) => s + w, 0);
@@ -445,22 +479,28 @@ export function renderGames(main, [arg, sub]) {
     let target = -mid; while (target < start) target += Math.PI * 2; target += turns * Math.PI * 2;
     const T = 5200; const t0 = performance.now();
     $('#res', main).innerHTML = ''; $('#claims', main).innerHTML = '';
-    const step = async (now) => {
-      const t = Math.min(1, (now - t0) / T); const e = 1 - Math.pow(1 - t, 4);
-      rot = start + (target - start) * e; drawWheel(cv, g, rot);
-      if (t < 1) { requestAnimationFrame(step); return; }
-      spinning = false; rot %= Math.PI * 2;
-      const [n, , p0] = g.slices[i]; const p = rankPrize(p0, c);
-      const tw = isSpecial() ? twistFor(g, n) : null;
-      $('#res', main).innerHTML = `<div class="big">${esc(n)}</div>${p ? `<p>${esc(p)}</p>` : '<p class="small muted">Your GM tells you what you won.</p>'}`
-        + (tw ? `<div class="twist ${tw[1]}"><b>${TWIST[tw[1]][0]} ${esc(g.special)}’s ${TWIST[tw[1]][1]}</b><p>${esc(tw[2])}</p>${/Metronome wheel/i.test(tw[2]) ? '<a class="gemini-wag" href="#/games/gemini-metronome">Spin Gemini’s Metronome wheel →</a>' : ''}</div>` : '');
-      const capNote = await payout(n, p, tw, (store.get('party') || {})[c.id] || c);
-      logRoll(c.nickname, `${g.name} — spin`, null, (paid ? `paid ${paid} Poké${paidNote ? ' (to the guild coffers)' : ''} · ` : '') + n + (p ? ` (${p})` : '') + (tw ? ` · ${g.special}’s ${TWIST[tw[1]][1].toLowerCase()}: ${tw[2]}` : '') + (capNote ? ` · capped by the ${Number(g.winCap).toLocaleString()} Poké daily limit` : ''), 'note');
-      if (g.id === 'lucky-den') luckyReaction(c.nickname, n, p);
+    // Select and settle once before the animation. Closing/reloading the page or
+    // switching tables cannot discard a paid outcome or redirect its reward.
+    const [n, , p0] = g.slices[i]; const p = rankPrize(p0, c);
+    const special = isSpecial(); const tw = special ? twistFor(g,n) : null;
+    const settled=payout(n,p,tw,(store.get('party')||{})[c.id]||c,special);
+    logRoll(c.nickname,`${g.name} — spin`,null,(paid?`paid ${paid} Poké${paidNote?' (to the guild coffers)':''} · `:'')+n+(p?` (${p})`:'')+(tw?` · ${g.special}’s ${TWIST[tw[1]][1].toLowerCase()}: ${tw[2]}`:'')+(settled.capNote?` · capped by the ${Number(g.winCap).toLocaleString()} Poké daily limit`:''),'note');
+    store.set(`gamelast/${g.id}/${c.id}`,{name:n,prize:p,t:Date.now()});
+    if(g.id==='lucky-den') luckyReaction(c.nickname,n,p);
+    const step = (now) => {
+      if(!samePage()) return;
+      const t=Math.min(1,(now-t0)/T),e=1-Math.pow(1-t,4);
+      rot=start+(target-start)*e;drawWheel(cv,g,rot);
+      if(t<1){requestAnimationFrame(step);return;}
+      spinning=false;rot%=Math.PI*2;
+      $('#res',main).innerHTML=`<div class="big">${esc(n)}</div>${p?`<p>${esc(p)}</p>`:'<p class="small muted">Your GM tells you what you won.</p>'}`+
+        (tw?`<div class="twist ${tw[1]}"><b>${TWIST[tw[1]][0]} ${esc(g.special)}’s ${TWIST[tw[1]][1]}</b><p>${esc(tw[2])}</p>${/Metronome wheel/i.test(tw[2])?'<a class="gemini-wag" href="#/games/gemini-metronome">Spin Gemini’s Metronome wheel →</a>':''}</div>`:'');
+      drawSpinners();drawSpinBtn();renderClaims(c,settled.capNote+settled.parts.join(''));
       toast(`${g.name}: ${n}`);
     };
     requestAnimationFrame(step);
   };
+  refreshSpinner(); drawLunches();
   const e = $('#ed', main);
   if (e) e.onclick = () => editContent('games', GAME_SCHEMA, forEdit(g), { title: 'Edit ' + g.name, onSave: () => renderGames(main, [arg]) });
 }

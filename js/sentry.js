@@ -61,9 +61,11 @@ export async function rareItem() {
 }
 
 function finish(c, score, box, onDone) {
+  const runTable=store.tableCode();
   const [, name, poke, chance, line] = gradeOf(score);
   store.set('sentry/' + c.id, { day: today(), score, grade: name, t: Date.now(), shifts: num(shift(c.id).shifts) + 1 });
   const done = (item) => {
+    if(store.tableCode()!==runTable) return;
     if (poke) store.update('party/' + c.id, (x) => ({ ...x, poke: num(x?.poke) + poke }));
     if (item) store.set('bag/' + uid(), { name: item, qty: 1, owner: c.id });
     if (poke || item) markWinner(c.id);
@@ -72,6 +74,7 @@ function finish(c, score, box, onDone) {
     if (score === ROUNDS) gameBondGreat('diglett', 'Diglett', c);
     if (score === ROUNDS) gameSay('Diglett', 'say', `${c.nickname} named every visitor at the gate today! Woodland Base is safer for it.`, 'sentry', c.nickname);
     const mood = gradeOf(score)[5];
+    if (!box.isConnected) return;
     box.innerHTML = `<div class="sentry-end">${faceHTML(c, mood, 'big')}<div class="big">${esc(name)}</div><p>${score} of ${ROUNDS} footprints right.</p>
       ${digHTML(mood, line)}
       ${reward ? `<p class="pill">🎁 ${esc(reward)}</p>` : ''}<p class="small muted">Next shift tomorrow.</p></div>`;
@@ -81,10 +84,13 @@ function finish(c, score, box, onDone) {
 }
 
 function play(c, box, onDone) {
+  const runTable=store.tableCode();
   const visitors = shuffle([...PRINTS.keys()]).slice(0, ROUNDS);
   let n = 0; let score = 0; let timer = 0; let streak = 0;
   const round = () => {
+    if (store.tableCode()!==runTable) return;
     if (n >= ROUNDS) { finish(c, score, box, onDone); return; }
+    if (!box.isConnected) return;
     const v = visitors[n];
     const choices = shuffle([v, ...shuffle([...PRINTS.keys()].filter((i) => i !== v)).slice(0, 3)]);
     box.innerHTML = `<div class="sentry-round"><div class="sentry-top">${faceHTML(c, 'wait', 'me')}<span class="small muted">${esc(c.nickname)} · visitor ${n + 1} of ${ROUNDS} · ${score} right</span></div>

@@ -97,7 +97,7 @@ function play(c, box, onDone) {
     board = board.map((col) => col.filter((x) => !gone.has(x.id))).filter((col) => col.length);
     floatText(cx, cy, `+${pts}`);
     draw();
-    if (!ballsLeft(board) || !anyMoves(board)) setTimeout(finish, 500);
+    if (!ballsLeft(board) || !anyMoves(board)) finish();
   };
   $('#blquit', box).onclick = () => { if (confirm('End this game now? Your score still counts.')) finish(); };
   const finish = () => {
@@ -111,11 +111,14 @@ function play(c, box, onDone) {
     logRoll(c.nickname, 'Boltund’s Ball Lab', null, `${score} points · ${cleared ? 'cleared the whole heap!' : `${ballsLeft(board)} balls left`}${poke ? ` · ${poke} Poké` : ''}`, 'note');
     if (cleared) gameSay('Boltund', 'say', `ARF! ${c.nickname} sorted every single Poké Ball in my lab! Science has never been so fast!`, 'balllab', c.nickname);
     else if (score > num(r.best) && num(r.best)) gameSay('Boltund', 'say', `New record in the Ball Lab! ${c.nickname} scored ${score}! *happy tail-wagging intensifies*`, 'balllab', c.nickname);
+    if (!box.isConnected) return;
     jingle(cleared || score > num(r.best));
+    const renderEnd=()=>{ if(!box.isConnected) return;
     box.insertAdjacentHTML('beforeend', `<div class="bl-end"><h3>${cleared ? '✨ Heap cleared! +' + CLEAR_BONUS : 'No more matches!'}</h3><p><b>${score}</b> points${score > num(r.best) ? ' · 🏆 new best!' : ''} · biggest group: ${biggest}</p>
       ${poke ? `<p class="pill">🎁 ${poke} Poké</p>` : !first ? '<p class="small muted">Today’s pay was already earned. Games still count for your best!</p>' : ''}<button class="btn block" id="blagain">Play again</button></div>`);
     $('#blagain', box).onclick = () => play(c, box, onDone);
-    onDone();
+    if (box.isConnected) onDone();
+    }; setTimeout(renderEnd,500);
   };
   draw();
 }

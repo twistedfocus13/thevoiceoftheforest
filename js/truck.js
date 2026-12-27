@@ -35,6 +35,7 @@ const assets = (rk) => Promise.all(['machamp', 'voltorb', 'basket_hd', 'chest_hd
   .concat(loadImg('runner', `assets/truck/run_${rk}.png`), loadImg('bg', 'assets/banners/guilds.jpg'), loadImg('sky', 'assets/mailrun/sky_day.png'), ...[0, 1, 2].map((i) => loadImg('cloud' + i, `assets/mailrun/cloud${i}.png`)), loadImg('grass', 'assets/nursery/grass.png')));
 
 function play(c, box, onDone) {
+  const runTable=store.tableCode();
   box.innerHTML = `<div class="mailrun truck"><div class="mr-hud"><span id="tks">❌❌❌</span><span id="tkn">📦 0 stored</span><span id="tkt">⏱ ${SHIFT}s</span></div>
     <div class="tk-say" id="tksay">Machamp: “Ready? Catch!”</div>
     <canvas id="tkc" width="${W * 2}" height="${H * 2}"></canvas>
@@ -47,7 +48,7 @@ function play(c, box, onDone) {
   const say = (line) => { const e = $('#tksay', box); if (e) e.textContent = 'Machamp: “' + line + '”'; };
   const hud = () => { $('#tks', box).textContent = '❌'.repeat(3 - strikes) + '⭕'.repeat(strikes); $('#tkn', box).textContent = `📦 ${stored} stored · 🎒 ${carry.length}/${MAXCARRY}`; $('#tkt', box).textContent = `⏱ ${Math.max(0, Math.ceil(SHIFT - t))}s`; };
   const strike = (why) => { strikes++; missSound(); say(why); hud(); if (strikes >= 3) end(); };
-  const end = () => { if (over) return; over = true; stopWatch(`${stored} things stored`); cancelAnimationFrame(raf); cleanup(); jingle(stored >= 20); setTimeout(() => finish(c, box, stored, strikes, onDone), 700); };
+  const end = () => { if (over) return; over = true; stopWatch(`${stored} things stored`); cancelAnimationFrame(raf); cleanup(); jingle(stored >= 20); setTimeout(() => { if(store.tableCode()===runTable) finish(c, box, stored, strikes, onDone); }, 700); };
   // controls: drag / tap sides / keys / buttons
   const toX = (e) => { const r = cv.getBoundingClientRect(); return (e.clientX - r.left) / r.width * W; };
   const down = (e) => { e.preventDefault(); if (!started) { started = true; ensureAudio(); } target = toX(e); cv.setPointerCapture?.(e.pointerId); };
@@ -160,11 +161,13 @@ function play(c, box, onDone) {
 }
 
 function finish(c, box, stored, strikes, onDone) {
+  const runTable=store.tableCode();
   const r = runOf(c.id); const first = r.paidDay !== today() && stored > 0; // an empty shift doesn't use up the day's pay
   const poke = first ? stored * 4 + (stored >= 40 ? 80 : 0) : 0;
   const best = Math.max(num(r.best), stored);
   store.set('truck/' + c.id, { ...r, best, runs: num(r.runs) + 1, ...(first ? { paidDay: today() } : {}) });
   const pay = (item) => {
+    if(store.tableCode()!==runTable) return;
     if (poke) store.update('party/' + c.id, (x) => ({ ...x, poke: num(x?.poke) + poke }));
     if (item) store.set('bag/' + uid(), { name: item, qty: 1, owner: c.id });
     if (poke || item) markWinner(c.id);
@@ -172,6 +175,7 @@ function finish(c, box, stored, strikes, onDone) {
     logRoll(c.nickname, 'Supply Wagon with Machamp', null, `${stored} stored · ${strikes} strike${strikes === 1 ? '' : 's'}${reward ? ' · ' + reward : ''}`, 'note');
     if (stored >= 40) gameBondGreat('machamp', 'Machamp', c);
     if (stored >= 40) gameSay('Machamp', 'say', `${c.nickname} caught everything I threw today! Strong arms, that one.`, 'truck', c.nickname);
+    if (!box.isConnected) return;
     box.innerHTML = `<div class="sentry-end"><div class="big">${stored >= 40 ? 'Wagon cleared! 💪' : strikes >= 3 ? 'Shift over' : 'Time’s up!'}</div>
       <p>${stored} thing${stored === 1 ? '' : 's'} stored in the base${strikes ? `, ${strikes} strike${strikes === 1 ? '' : 's'}` : ''}.</p>
       ${reward ? `<p class="pill">🎁 ${esc(reward)}</p>` : !first ? '<p class="small muted">Today’s pay was already earned. Shifts still count for your best!</p>' : ''}

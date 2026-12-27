@@ -1,0 +1,15 @@
+# Games regression — 2026-12-26/27
+Baseline: 307a2b4fe929a011bae64f839f9a753128902b27. Candidate patches limited to game lifecycle and layout, with no live table access. 
+## Reproduced failures
+- Lucky Den: rapid second click while spinning, then leave the page; 500 Poké became 400, award not settled, and an exception attempted to access the absent result element. After fix: 425 Poké, guild coffers increased by 100, one outcome, no exception. Settlement occurs in the originating table before the visual reveal. Free spins and pending item/lunch choices persist by character and game. Reloaded prize picker prevents starting the next spin until claimed; duplicate claim doesn't add extra item.
+- Boltund Ball Lab: clearing the board and leaving immediately stored the run but threw a stale DOM callback exception. After fix: one saved completion with no exception; a second complete game updated best/runs without a second daily payout. Pop animation retained, result overlay delayed only while mounted.
+- Battle roster: at 320×568, 43px horizontal overrun. After fix: min-width and wrapping constrained; no document overflow at any tested size.
+- Lifecycle hardening: Sentry/Dance no extra rounds or stale roster redraw on departure; Mail Run abort is not a recorded loss, actual failure still records one run; Wagon and Mail Run delayed completions do not write to another current table. Delayed watch startup checks same route/table. No live multiplayer test.
+## Evidence
+21/21 isolated checks (20 representative gameplay/navigation cases plus route matrix). 154 layout probes: 13 game entry routes + Games index × 11 viewport sizes (320×568, 390×844, 430×932, 624×780, 768×1024, 844×390, 1008×512, 1280×720, 1513×768, 1920×1080, 960×1080). No measured horizontal overflow or offscreen ordinary buttons; intentional navigable Carnival map camera excluded from overflow count. 
+- Sentry 8/8, Dance 33/33, Ball Lab clear twice; Lucky Den payout, free spins, item claim and reload; NPC practice separate HP; Metronome result; Noctowl seat/refund and completed hand; Nursery care saved; Spinda stew saved; Shelter shift completed; Carnival Dunk-a-Dwebble eight throws; Mail/Wagon actual unsuccessful runs and abandoned runs.
+- All pre-existing Node regressions and 1,247 raster decodes passed.
+## Repeat locally
+Run `python tests/prepare-gaming-qa.py /tmp/votf-gaming-qa` (choose a new destination), then `python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/votf-gaming-qa`, open `http://127.0.0.1:4173/gaming-regression.html`. The fixture uses a unique synthetic table, blank Firebase URL, restrictive CSP, and selective accelerated timers/random choices. Do not run against a real campaign table. 
+## Limits
+Representative paths, not every randomized outcome or side activity. Real live multiplayer/watch streams, concurrent multi-device payout race, full successful flight/wagon runs, full Carnival ride/prize catalogue, and physical hardware remain unverified; the test covers simulated devices only.

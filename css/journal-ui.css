@@ -830,3 +830,15 @@ html[data-theme="winter"] #main > .hero:has(> img[src$="banners/items_orbs.jpg"]
 @media (min-width:720px) and (max-height:700px) {
   html[data-theme="winter"] #main > .hero:has(> img[src$="banners/items_orbs.jpg"]) {inline-size:min(100%,96dvh);}
 }
+
+/* Gaming QA: at 320px the old 140px friend-card minimum pushes the
+   two-column battle roster outside its container. Keep every control usable. */
+@media(max-width:560px){
+ .sentry-roster.bt-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .sentry-roster.bt-grid li{min-width:0;}
+ .sentry-roster.bt-grid .grow{min-width:0;flex-basis:auto;overflow-wrap:anywhere;}
+ .sentry-roster.bt-grid .fr-acts{max-width:100%;min-width:0;}
+ .sentry-roster.bt-grid .btn{max-width:100%;white-space:normal;}
+ .bt-jump{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .bt-jump .btn{white-space:normal;}
+}

@@ -40,9 +40,11 @@ export const danceDue = () => { const c = me(); return !!c && done(c.id).day !==
 export const danceMini = () => `<div class="dance-mini">${sprite()}</div>`;
 
 function finish(c, hits, box, onDone) {
+  const runTable=store.tableCode();
   const [, name, poke, chance, line, mood] = gradeOf(hits);
   store.set('dance/' + c.id, { day: today(), score: hits, grade: name, t: Date.now(), times: num(done(c.id).times) + 1 });
   const pay = (item) => {
+    if(store.tableCode()!==runTable) return;
     if (poke) store.update('party/' + c.id, (x) => ({ ...x, poke: num(x?.poke) + poke }));
     if (item) store.set('bag/' + uid(), { name: item, qty: 1, owner: c.id });
     if (poke || item) markWinner(c.id);
@@ -50,6 +52,7 @@ function finish(c, hits, box, onDone) {
     logRoll(c.nickname, 'Dance Practice with Ralts', null, `${hits}/${TOTAL} steps · ${name}${reward ? ' · ' + reward : ''}`, 'note');
     if (mood === 'great') gameBondGreat('ralts', 'Ralts', c);
     if (mood === 'great') gameSay('Ralts', 'say', `${c.nickname} matched my whole dance today! I could feel their joy from across the hall.`, 'dance', c.nickname);
+    if (!box.isConnected) return;
     box.innerHTML = `<div class="sentry-end">${faceHTML(c, mood, 'big')}<div class="big">${esc(name)}</div><p>${hits} of ${TOTAL} steps matched.</p>
       ${raltsFace(mood, line)}${reward ? `<p class="pill">🎁 ${esc(reward)}</p>` : ''}<p class="small muted">Next practice tomorrow.</p></div>`;
     onDone?.();
@@ -68,8 +71,9 @@ function play(c, box, onDone) {
   $('#dmusic', box).onclick = (e) => { const m = !muted(); setMuted(m); e.target.textContent = m ? '🔇 Music off' : '🔊 Music on'; };
   startMusic();
   // the tune stops if they leave the page mid-dance
-  const leave = () => { if (!box.isConnected) { stopMusic(); window.removeEventListener('hashchange', leave); } };
-  window.addEventListener('hashchange', () => setTimeout(leave, 0));
+  const leave = () => { if (!box.isConnected) { stopMusic(); window.removeEventListener('hashchange', onLeave); clearTimeout(timer); document.removeEventListener('keydown', onKey); } };
+  const onLeave = () => setTimeout(leave, 0);
+  window.addEventListener('hashchange', onLeave);
   const stopWatch = startBroadcast('ralts-dance', 'Dance Practice with Ralts', { el: $('.dance', box), box }); // friends can watch live
   const spr = $('.ralts-spr', box); const steps = $('.dance-steps', box);
   const setSpr = (cls) => { spr.className = 'ralts-spr'; void spr.offsetWidth; spr.className = 'ralts-spr ' + cls; };
@@ -82,6 +86,7 @@ function play(c, box, onDone) {
   const wait = () => { clearTimeout(timer); timer = setTimeout(() => press(null), WAIT_S * 1000); };
 
   const show = () => {
+    if (!box.isConnected) return;
     busy = true; at = 0; count();
     seq = Array.from({ length: LENGTHS[round] }, () => pickOne(Object.keys(DIRS)));
     react('show', round ? `Round ${round + 1}! ${seq.length} steps this time. Watch me!` : `Watch closely! ${seq.length} steps!`);

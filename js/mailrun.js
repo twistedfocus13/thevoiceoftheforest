@@ -80,6 +80,7 @@ function hitBoxes(o, time) {
 }
 
 function play(c, box, onDone) {
+  const runTable=store.tableCode();
   const wx = mrWx(); const SPD = SPEED * (wx.speed || 1); const GRV = GRAV * (wx.grav || 1);
   box.innerHTML = `<div class="mailrun"><div class="mr-hud"><span id="mrh">❤️❤️❤️</span><span id="mrl">✉️ 0/${LETTERS}</span><span id="mrd">Sunshell Beach</span></div>
     <div class="mr-prog" aria-label="Distance to Woodland Base"><span class="mrp-end">🏖️</span><div class="mrp-track"><i class="mrp-fill"></i><span class="mrp-mark" style="left:40%"></span><span class="mrp-mark" style="left:72%"></span><b class="mrp-bird"></b></div><span class="mrp-end">🏡</span></div>
@@ -111,7 +112,7 @@ function play(c, box, onDone) {
   };
   const end = (made) => {
     over = true; stopMusic(); stopWatch(made ? `Delivered the mail with ${got} letters!` : 'Rayson had to turn back.'); cancelAnimationFrame(raf); cv.removeEventListener('pointerdown', flap); document.removeEventListener('keydown', key);
-    jingle(made); setTimeout(() => finish(c, box, made, got, hearts, onDone), 600);
+    jingle(made); setTimeout(() => { if(store.tableCode()===runTable) finish(c, box, made, got, hearts, onDone); }, 600);
   };
   const tile = (im, off, yy, hgt) => { if (!im) return; const w = im.width * (hgt / im.height); for (let px = -((off % w) + w) % w; px < W; px += w) g.drawImage(im, px, yy, w + 1, hgt); };
   const back = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2); // overshoot then settle
@@ -231,7 +232,7 @@ function play(c, box, onDone) {
     if (!started || goAt) intro();
   };
   const step = (now) => {
-    if (!box.isConnected) { end(false); return; }
+    if (!box.isConnected) { over=true; stopMusic(); stopWatch(); cancelAnimationFrame(raf); cv.removeEventListener('pointerdown', flap); document.removeEventListener('keydown', key); return; }
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now;
     if (started && !over) {
       x += SPD * dt; vy = Math.min(MAXFALL, vy + GRV * dt); y += vy * dt; hurtT = Math.max(0, hurtT - dt);
@@ -254,12 +255,14 @@ function play(c, box, onDone) {
 }
 
 function finish(c, box, made, got, hearts, onDone) {
+  const runTable=store.tableCode();
   const r = runOf(c.id); const first = made && r.paidDay !== today();
   const perfect = made && got === LETTERS;
   const wx = mrWx(); const poke = first ? got * (15 + (wx.bonus || 0)) + (perfect ? 100 : 0) : 0;
   const best = Math.max(num(r.best), made ? got : 0);
   store.set('mailrun/' + c.id, { ...r, best, last: { made, got, hearts, t: Date.now() }, ...(first ? { paidDay: today() } : {}), runs: num(r.runs) + 1 });
   const pay = (item) => {
+    if(store.tableCode()!==runTable) return;
     if (poke) store.update('party/' + c.id, (x) => ({ ...x, poke: num(x?.poke) + poke }));
     if (item) store.set('bag/' + uid(), { name: item, qty: 1, owner: c.id });
     if (poke || item) markWinner(c.id, 'mail');
@@ -267,6 +270,7 @@ function finish(c, box, made, got, hearts, onDone) {
     logRoll(c.nickname, 'Rayson’s Mail Run', null, `${made ? 'delivered' : 'turned back'} in ${wx.name.toLowerCase()} · ${got}/${LETTERS} letters · ${hearts} ❤️${reward ? ' · ' + reward : ''}`, 'note');
     if (perfect) gameBondGreat('rayson', 'Rayson', c);
     if (perfect) gameSay('Rayson the Wingull', 'say', `${c.nickname} helped me bring every single letter home! I wasn’t even scared. Okay, a little.`, 'mailrun', c.nickname);
+    if (!box.isConnected) return;
     box.innerHTML = `<div class="sentry-end"><img class="sface big" src="assets/portraits/wingull.png" alt="Rayson">
       <div class="big">${made ? (perfect ? 'Perfect delivery!' : 'Mail delivered!') : 'Rayson turned back…'}</div>
       <p>${made ? `${got} of ${LETTERS} letters made it to Woodland Base with ${hearts} ❤️ left.` : `Too many bumps. Rayson flew back to Sunshell Beach to try again.`}</p>
