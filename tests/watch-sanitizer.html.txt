@@ -1,0 +1,78 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'"><title>Voice of the Forest — offline watch sanitizer QA</title><h1>Watch sanitizer: disposable fixture</h1><pre id="results">Running</pre><div id="sandbox"></div><script>
+const raster = /^data:image\/(?:jpeg|png|gif|webp);base64,[a-z0-9+/=]+$/i;
+function safeImage(src) {
+  if (typeof src !== 'string' || src.length > 1500000) return false;
+  if (raster.test(src)) return true;
+  try {
+    const url = new URL(src, location.href), base = new URL('assets/', location.href);
+    return url.origin === base.origin && url.pathname.startsWith(base.pathname) && !url.search && !url.hash && !/%2f|%5c/i.test(url.pathname);
+  } catch { return false; }
+}
+const htmlTags = new Set('div section article main aside header footer nav span p b strong i em s small h1 h2 h3 h4 h5 h6 br hr img ul ol li table tbody thead tfoot tr th td button input label select option textarea a canvas figure figcaption time details summary dl dt dd progress meter'.split(' '));
+const svgTags = new Set('svg g path circle ellipse polygon polyline line rect defs clippath lineargradient radialgradient stop text tspan mask pattern title desc'.split(' '));
+const htmlAttrs = new Set('class style title role alt width height colspan rowspan type checked selected disabled readonly placeholder max min step value tabindex open'.split(' '));
+const svgAttrs = new Set('class style role viewbox preserveaspectratio width height x y x1 x2 y1 y2 cx cy r rx ry d points transform fill stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset fill-opacity stroke-opacity opacity fill-rule clip-rule clip-path mask offset stop-color stop-opacity gradientunits gradienttransform patternunits patterntransform patterncontentunits vector-effect font-size font-weight text-anchor dominant-baseline'.split(' '));
+function frameStyles(node, ids) {
+  const style = node.style; if (!style) return;
+  for (const key of Array.from(style)) {
+    let value = style.getPropertyValue(key);
+    if (key === 'position' && /^(fixed|sticky)$/i.test(value.trim())) { style.removeProperty(key); continue; }
+    if (/\\|expression\s*\(|@import|image-set\s*\(|image\s*\(|paint\s*\(|cross-fade\s*\(|-moz-binding/i.test(value)) { style.removeProperty(key); continue; }
+    let bad = false;
+    value = value.replace(/url\(\s*(['"]?)(.*?)\1\s*\)/gi, (_, quote, url) => {
+      if (url.startsWith('#') && ids.has(url.slice(1))) return 'url(#' + ids.get(url.slice(1)) + ')';
+      if (!safeImage(url)) { bad = true; return ''; }
+      return 'url("' + url.replace(/["\\]/g, '') + '")';
+    });
+    if (bad || /url\s*\(/i.test(value) && !/url\(/i.test(value)) style.removeProperty(key);
+    else style.setProperty(key, value, style.getPropertyPriority(key));
+  }
+}
+function safeWatchFrame(html, doc = document) {
+  const template = doc.createElement('template');
+  if (typeof html !== 'string' || html.length > 2500000) return template.content;
+  template.innerHTML = html;
+  const nodes = [...template.content.querySelectorAll('*')], ids = new Map(), prefix = 'wf-' + Math.random().toString(36).slice(2) + '-';
+  for (const el of nodes) {
+    const tag = el.localName.toLowerCase(), svg = el.namespaceURI === 'http://www.w3.org/2000/svg';
+    if (!(svg ? svgTags : htmlTags).has(tag)) { el.remove(); continue; }
+    const id = el.getAttribute('id');
+    if (id) { if (svg && /^[\w-]+$/.test(id)) { if (!ids.has(id)) ids.set(id, prefix + ids.size); el.setAttribute('id', ids.get(id)); } else el.removeAttribute('id'); }
+  }
+  for (const el of nodes) {
+    if (!template.content.contains(el)) continue;
+    const tag = el.localName.toLowerCase(), svg = el.namespaceURI === 'http://www.w3.org/2000/svg';
+    for (const attr of [...el.attributes]) {
+      const k = attr.name.toLowerCase();
+      if (k === 'id' && svg) continue;
+      if (k === 'src' && tag === 'img' && !svg && safeImage(attr.value)) continue;
+      if (/^aria-[a-z-]+$/.test(k)) continue;
+      if (!(svg ? svgAttrs : htmlAttrs).has(k) || k === 'value' && tag === 'input' && el.getAttribute('type') === 'password') { el.removeAttribute(attr.name); continue; }
+      if (svg && k !== 'style' && /\\/.test(attr.value)) { el.removeAttribute(attr.name); continue; }
+      if (svg && k !== 'style' && /url\s*\(/i.test(attr.value)) {
+        const m = /^url\(#([\w-]+)\)$/.exec(attr.value.trim());
+        if (m && ids.has(m[1])) el.setAttribute(attr.name, 'url(#' + ids.get(m[1]) + ')');
+        else el.removeAttribute(attr.name);
+      }
+    }
+    frameStyles(el, ids);
+    if (['button','input','select','textarea','option'].includes(tag)) { el.disabled = true; el.tabIndex = -1; }
+    if (tag === 'a' || el.hasAttribute('tabindex')) el.tabIndex = -1;
+    if (tag === 'textarea') el.textContent = '';
+    if (tag === 'input' && /^(password|hidden)$/i.test(el.type)) el.remove();
+  }
+  return template.content;
+}
+
+
+const results=[]; const test=(name,f)=>{try{if(!f())throw Error('assertion failed');results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:e.message})}};
+const f=(markup)=>safeWatchFrame(markup), q=(d,s)=>d.querySelector(s);
+test('hostile script, iframe, foreignObject and form removed',()=>{const d=f('<div><script>window.QA_PWNED=1;<\/script><iframe src="https://bad.invalid"></iframe><svg><foreignObject><div>BAD</div></foreignObject></svg><form action="https://bad.invalid"><button>Bad</button></form></div>');return !d.querySelector('script,iframe,foreignObject,form')});
+test('inline event attributes, dangerous navigation and host control IDs stripped',()=>{let d=f('<div id="main" onclick="window.QA_PWNED=1"><a href="javascript:alert(1)" data-close>Fake</a><img src="https://bad.invalid/track" onerror="alert(1)" srcset="https://bad.invalid/a 1x"></div>');return !q(d,'div').hasAttribute('id')&&!q(d,'div').hasAttribute('onclick')&&!q(d,'a').hasAttribute('href')&&!q(d,'a').hasAttribute('data-close')&&!q(d,'img').hasAttribute('src')&&!q(d,'img').hasAttribute('srcset')&&!q(d,'img').hasAttribute('onerror')});
+test('local sprite backgrounds and raster data images retained',()=>{let d=f('<div class="pet" style="width:32px;background-image:url(assets/battle/test.png)"></div><img src="data:image/png;base64,iVBORw0KGgo=">');return q(d,'div').style.width==='32px'&&q(d,'div').style.backgroundImage.includes('assets/battle/test.png')&&q(d,'img').hasAttribute('src')});
+test('external CSS image and viewport-fixed overlay removed',()=>{let d=f('<div style="background-image:url(https://bad.invalid/track.png);position:fixed;left:0;background-color:red"></div>');let e=q(d,'div');return !e.style.backgroundImage&&!e.style.position&&e.style.backgroundColor==='red'});
+test('SVG gradients preserved with private IDs and external fill removed',()=>{let d=f('<svg><defs><linearGradient id="paint"><stop offset="0" stop-color="#fff"/></linearGradient></defs><rect id="r" fill="url(#paint)"/><path fill="url(https://bad.invalid/x)"/></svg>');let id=q(d,'linearGradient').id;return id!=='paint'&&q(d,'rect').getAttribute('fill')==='url(#'+id+')'&&!q(d,'path').hasAttribute('fill')});
+test('controls disabled, sensitive password hidden, textarea scrubbed',()=>{let d=f('<div><button>Go</button><input type=password value=secret><input type=hidden value=secret><textarea>Private note</textarea><select><option>One</option></select></div>');return q(d,'button').disabled&&q(d,'select').disabled&&q(d,'textarea').disabled&&q(d,'textarea').textContent===''&&!q(d,'input')});
+test('invalid/oversize frame rejected without inserting anything',()=>f('x'.repeat(2500001)).childNodes.length===0&&f(null).childNodes.length===0);
+document.getElementById('results').textContent=JSON.stringify({passes:results.filter(r=>r.pass).length,failures:results.filter(r=>!r.pass).length,results},null,2);
+</script>

@@ -4,6 +4,7 @@ import * as sheet from './sheetdata.js?v=6b0c6791';
 import { $, $$, esc, uid, toast } from './util.js?v=6b0c6791';
 import { unlockChar, charOpen, pinOf, askForPin } from './charlock.js?v=6b0c6791';
 import { closeModal, maxHp } from './ui.js?v=6b0c6791';
+import { stopAllBroadcasts } from './watch.js?v=6b0c6791';
 import { renderJoin, renderPlay } from './play.js?v=20261226-winter-art';
 import { renderGM } from './gm.js?v=20261226-winter-art';
 import { renderGuild, renderMerchant, renderShop } from './guild.js?v=20261226-winter-art';
@@ -36,6 +37,8 @@ export function setJoined(v) { try { if (v) localStorage.setItem('dc.joined.' + 
 export async function openTable(code) {
   code = String(code || CONFIG.defaultTable).trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24) || CONFIG.defaultTable;
   try { localStorage.setItem('dc.code', code); } catch { /* ignore */ }
+  // Close old-table streams and modal heartbeats while the old identity is still current.
+  closeModal(); stopAllBroadcasts();
   await store.open(code);
   await seedIfEmpty();
   await store.gmTryRemembered();

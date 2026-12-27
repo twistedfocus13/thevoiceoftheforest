@@ -50,46 +50,70 @@ const dbUrl = (path) => `${CONFIG.firebaseDbUrl.replace(/\/$/, '')}/tables/${enc
 // Saves to the shared table never get lost on a weak phone signal: a save that fails is tried again
 // (every few seconds, and as soon as the signal or the app comes back) until it lands, unless a
 // newer save of the same spot replaced it first.
-const latest = new Map();   // url -> number of the newest save sent there
-const retry = new Map();    // url -> the failed save waiting to be sent again
-let retryTimer = null, retryWait = 2000;
+// Keep accepted writes in order for each table: a slower earlier request must not
+// commit after a newer request, and a failed parent write must precede later child writes.
+// Independent tables have independent queues. No live test writes are needed to exercise this.
+const queues = new Map();
+const queueFor = table => {
+  if (!queues.has(table)) queues.set(table, { jobs: [], busy: false, timer: null, wait: 2000, failed: false, denied: new Set() });
+  return queues.get(table);
+};
+const queueError = table => {
+  const q = queues.get(table);
+  return q?.denied.size ? 'The shared table would not take that change.' : q?.failed ? 'Saving… waiting for a connection.' : '';
+};
+const updateError = table => {
+  if (table !== code) return;
+  const error = queueError(table);
+  if (error !== status.error) { status.error = error; emit(); }
+};
 function send(method, path, body) {
-  const url = dbUrl(path); const n = (latest.get(url) || 0) + 1;
-  latest.set(url, n); if (method === 'PUT') retry.delete(url);
-  attempt({ url, path, method, body: JSON.stringify(body), n, table: code });
+  const q = queueFor(code);
+  // Timestamp writes describe the latest state; replace a waiting timestamp at the end
+  // rather than sending every superseded timestamp when the connection is weak.
+  const job = { url: dbUrl(path), path, method, body: JSON.stringify(body), table: code };
+  const tail = q.jobs.at(-1);
+  if (path === 'updated' && tail?.path === 'updated' && !(q.busy && q.jobs.length === 1)) q.jobs[q.jobs.length - 1] = job;
+  else q.jobs.push(job);
+  drain(code);
 }
-function attempt(job) {
-  fetch(job.url, { method: job.method, body: job.body }).then((res) => {
-    if (!res.ok && res.status >= 500) throw new Error('server');
-    if (!res.ok) { if (job.table === code) { status.error = 'The shared table would not take that change.'; emit(); } return; }
-    if (retry.get(job.url) === job) retry.delete(job.url);
-    if (!retry.size) retryWait = 2000;
-    if (job.table === code && ![...retry.values()].some(j => j.table === code) && status.error) { status.error = ''; emit(); }
+function drain(table) {
+  const q = queues.get(table);
+  if (!q || q.busy || q.timer || !q.jobs.length) return;
+  const job = q.jobs[0]; q.busy = true;
+  Promise.resolve().then(() => fetch(job.url, { method: job.method, body: job.body })).then(res => {
+    if (!res.ok && (res.status >= 500 || res.status === 429 || res.status === 408)) throw new Error('server');
+    q.jobs.shift(); q.busy = false; q.failed = false; q.wait = 2000;
+    const paths = job.method === 'PATCH' ? Object.keys(JSON.parse(job.body)).map(k => (job.path ? job.path + '/' : '') + k) : [job.path];
+    if (!res.ok) paths.forEach(p => q.denied.add(p));
+    else for (const p of paths) for (const denied of [...q.denied]) if (!p || denied === p || denied.startsWith(p + '/')) q.denied.delete(denied);
+    updateError(table);
+    drain(table);
   }).catch(() => {
-    if (job.method === 'PUT' && latest.get(job.url) !== job.n) return;   // a newer save of this spot went out already
-    const old = retry.get(job.url);
-    if (job.method === 'PATCH' && old && old !== job) {
-      if (old.method === 'PATCH') job = { ...job, body: JSON.stringify({ ...JSON.parse(old.body), ...JSON.parse(job.body) }) };
-      else {
-        // Merge with the failed write's own snapshot, never the currently open table.
-        let merged = JSON.parse(old.body);
-        for (const [k, v] of Object.entries(JSON.parse(job.body))) {
-          const parts = pathParts(k);
-          if (parts?.length) merged = setIn(merged, parts, v);
-        }
-        job = { ...old, body: JSON.stringify(merged), n: latest.get(job.url) };
-      }
-    }
-    retry.set(job.url, job);
-    if (job.table === code) { status.error = 'Saving… waiting for a connection.'; emit(); }
-    if (!retryTimer) retryTimer = setTimeout(flushRetries, retryWait);
-    retryWait = Math.min(retryWait * 2, 30000);
+    q.busy = false; q.failed = true; updateError(table);
+    q.timer = setTimeout(() => { q.timer = null; drain(table); }, q.wait);
+    q.wait = Math.min(q.wait * 2, 30000);
   });
 }
 function flushRetries() {
-  clearTimeout(retryTimer); retryTimer = null;
-  if (!retry.size) { retryWait = 2000; return; }
-  for (const job of [...retry.values()]) attempt(job);
+  for (const [table, q] of queues) {
+    if (q.timer) { clearTimeout(q.timer); q.timer = null; }
+    drain(table);
+  }
+}
+function overlayPending(root) {
+  // A remote echo or reconnect can arrive before our newest accepted write is acknowledged.
+  // Keep local optimistic fields while the ordered queue drains; don't overwrite other fields.
+  for (const job of queues.get(code)?.jobs || []) {
+    const parts = pathParts(job.path); if (!parts) continue;
+    const body = JSON.parse(job.body);
+    if (job.method === 'PATCH') {
+      for (const [k, v] of Object.entries(body)) {
+        const sub = pathParts(k); if (sub?.length) root = setIn(root, [...parts, ...sub], v);
+      }
+    } else root = setIn(root, parts, body);
+  }
+  return root || {};
 }
 
 // her report 11-08: nameless "ghost" characters showed as blank cards (bases, Mess Hall). Causes: a late write into a deleted
@@ -133,7 +157,7 @@ export function update(path, fn) {
   if (!Object.keys(diff).length) return;
   tree = setIn(tree, parts, after);
   tree.updated = Date.now();
-  persist(); emit(); bc?.postMessage({ code, path, value: after });
+  persist(); emit(); bc?.postMessage({ code, path, value: diff, patch: true });
   if (status.mode === 'shared') {
     send('PATCH', path, diff);
     send('PUT', 'updated', tree.updated);
@@ -144,11 +168,11 @@ export function update(path, fn) {
 export const tid = () => Date.now().toString(36).padStart(9, '0') + uid().slice(0, 4);
 
 export function pushLimited(path, entry, keep = 60) {
-  const obj = { ...(get(path) || {}) };
-  obj[tid()] = entry;
-  const keys = Object.keys(obj).sort();
-  keys.slice(0, Math.max(0, keys.length - keep)).forEach((k) => { obj[k] = null; delete obj[k]; });
-  set(path, obj);
+  const id = tid(); const keys = [...Object.keys(get(path) || {}), id].sort();
+  // Each append has its own path, so two friends writing chat or log entries at once
+  // cannot erase one another by saving an old copy of the whole log.
+  set(path + '/' + id, entry);
+  keys.slice(0, Math.max(0, keys.length - keep)).forEach(k => set(path + '/' + k, null));
 }
 
 // Same-browser tabs stay in step.
@@ -156,7 +180,10 @@ const bc = 'BroadcastChannel' in window ? new BroadcastChannel('dc-table') : nul
 if (bc) bc.onmessage = (e) => {
   if (e.data?.code !== code) return;
   const parts = pathParts(e.data.path); if (!parts) return;
-  tree = setIn(tree, parts, e.data.value); persist(); emit();
+  if (e.data.patch && plain(e.data.value)) {
+    for (const [k, value] of Object.entries(e.data.value)) { const sub = pathParts(k); if (sub?.length) tree = setIn(tree, [...parts, ...sub], value); }
+  } else tree = setIn(tree, parts, e.data.value);
+  tree = overlayPending(tree); persist(); emit();
 };
 
 // Resolves once the shared table's first full copy has arrived: 'empty' (a brand-new table) or 'data'.
@@ -174,7 +201,7 @@ export async function open(tableCode) {
   if (epoch !== tableEpoch) return;
   code = tableCode;
   status.connected = false;
-  status.error = [...retry.values()].some(j => j.table === code) ? 'Saving… waiting for a connection.' : '';
+  status.error = queueError(code);
   firstRemote = true;
   loadedP = new Promise((r) => { loadedRes = r; });
   remote?.close(); remote = null;
@@ -205,7 +232,7 @@ function connect() {
   };
   es.addEventListener('put', (e) => receive(e, false));
   es.addEventListener('patch', (e) => receive(e, true));
-  es.onopen = () => { if (remote !== es) return; status.connected = true; if (![...retry.values()].some(j => j.table === code)) status.error = ''; emit(); flushRetries(); };
+  es.onopen = () => { if (remote !== es) return; status.connected = true; status.error = queueError(code); emit(); flushRetries(); };
   es.onerror = () => { if (remote !== es) return; status.connected = false; emit(); if (es.readyState === 2 && remote === es) setTimeout(() => remote === es && connect(), 3000); };
 }
 const revive = () => { if (status.mode !== 'shared' || !code) return; flushRetries(); if (!status.connected || remote?.readyState !== 1 || (hiddenAt && Date.now() - hiddenAt > 20e3)) connect(); hiddenAt = 0; };
@@ -221,7 +248,7 @@ function applyRemote(payload, patch) {
     firstRemote = false;
     loadedRes?.(data == null ? 'empty' : 'data');
     // Empty shared table: upload what this device already has.
-    if (data == null && Object.keys(tree).length) { fetch(dbUrl(''), { method: 'PUT', body: JSON.stringify(tree) }); return; }
+    if (data == null && Object.keys(tree).length) { send('PUT', '', tree); return; }
   }
   if (patch) {
     for (const [k, v] of Object.entries(data)) {
@@ -229,7 +256,7 @@ function applyRemote(payload, patch) {
       if (sub?.length) tree = setIn(tree, [...parts, ...sub], v);
     }
   } else tree = setIn(tree, parts, data);
-  if (!parts.length && tree == null) tree = {};
+  tree = overlayPending(tree);
   persist();
   if (gmKey && (parts[0] === 'gmEnc' || !parts.length)) loadGm().then(emit).catch(() => { /* keep the last unlocked snapshot if a remote box cannot be decrypted */ }); else emit();
 }
@@ -239,7 +266,7 @@ export function importJSON(text) {
   const j = JSON.parse(text);
   if (!j || !j.tree) throw new Error('Not a table save file');
   tree = j.tree; persist();
-  if (status.mode === 'shared') fetch(dbUrl(''), { method: 'PUT', body: JSON.stringify(tree) });
+  if (status.mode === 'shared') send('PUT', '', tree);
   if (gmKey) loadGm(); emit();
 }
 

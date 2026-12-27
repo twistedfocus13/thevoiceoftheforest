@@ -30,7 +30,7 @@ await test('local table isolation and prototype paths are rejected',async()=>{co
 await test('old-table delayed save has no effect on current-table status or data',async()=>{const originalFetch=globalThis.fetch;const sent=[];let fail=true;
   globalThis.fetch=(url,req)=>{sent.push({url,method:req.method,body:JSON.parse(req.body)});return fail?Promise.reject(Error('simulated weak connection')):Promise.resolve({ok:true});};
   try {const s=await load(true);await s.open('QA18');s.set('party/a',{nickname:'Old fixture',hp:5});await wait(10);s.update('party/a',x=>({...x,hp:4}));await s.open('QA19');await wait(10);assert.equal(s.status.error,'');assert.equal(s.get('party/a'),undefined);
-    fail=false;events.at(-1).onopen();await wait(25);const writes=sent.filter(x=>x.url.includes('/QA18/party/a.json'));assert.equal(writes.at(-1).body.nickname,'Old fixture');assert.equal(writes.at(-1).body.hp,4);assert.equal(s.get('party/a'),undefined);
+    fail=false;events.at(-1).onopen();await wait(25);const writes=sent.filter(x=>x.url.includes('/QA18/party/a.json'));assert.equal(writes.find(x=>x.method==='PUT').body.nickname,'Old fixture');assert.equal(writes.at(-1).body.hp,4);assert.equal(s.get('party/a'),undefined);
   }finally{globalThis.fetch=originalFetch;}});
 await test('no unhandled GM encryption failures',async()=>assert.deepEqual(rejections,[]));
 console.log(JSON.stringify({passes,failures}));process.exitCode=failures?1:0;
